@@ -52,7 +52,7 @@ function drawHero(){
   if(t){
     const d=(t.r-SR)*100;
     $('er-head').innerHTML=`${esc(t.c)} County turned out <em>${pct(t.b,t.a)}</em> of its voters`;
-    figs([[t.b,fmt,'Accepted ballots'],[t.a,fmt,'Active voters'],[`${t.k} of 64`,0,'Turnout rank'],[`${d>=0?'+':''}${d.toFixed(1)} pts`,0,'Compared with the state']]);
+    figs([[t.b,fmt,'Accepted ballots'],[t.a,fmt,t.fx?'Active voters (state count, Dec 1)':'Active voters'],[`${t.k} of 64`,0,'Turnout rank'],[`${d>=0?'+':''}${d.toFixed(1)} pts`,0,'Compared with the state']]);
     ring(t.r); $('er-rl').textContent=`of ${t.c} County's active voters cast a ballot`;
     $('er-scope').innerHTML=`<span><i class="dot"></i>Showing ${esc(t.c)} County</span><button type="button" id="er-all">Show all of Colorado</button>`;
     $('er-scope').hidden=false;$('er-all').onclick=()=>pick('');
@@ -110,7 +110,7 @@ const maxA=Math.max(...T.map(t=>t.a)), sr=a=>4+12*Math.sqrt(a/maxA);
 })();
 hookC(SW);
 $('er-tbl').innerHTML='<thead><tr><th>County</th><th>Accepted ballots</th><th>Active voters</th><th>Turnout</th><th>Rank</th></tr></thead><tbody>'+T.map(t=>`<tr><td>${esc(t.c)}</td><td>${fmt(t.b)}</td><td>${fmt(t.a)}</td><td>${pct(t.b,t.a,2)}</td><td>${t.k}</td></tr>`).join('')+`<tr><td><b>Statewide</b></td><td><b>${fmt(SB)}</b></td><td><b>${fmt(SA)}</b></td><td><b>${pct(SB,SA,2)}</b></td><td></td></tr></tbody>`;
-if(D.tb)$('er-tnote').textContent=`Accepted ballots come from the Secretary of State's final ballot report. The statewide row uses that report's ${fmt(D.tb.a)} active voters. County active voters come from the official results site, which counts ${fmt(D.tb.ac)} statewide, so county rates run slightly lower. The results site lists ${fmt(D.tb.bc)} ballots cast, ${fmt(D.tb.bc-D.tb.b)} more than were accepted, mostly in Grand County.`;
+if(D.tb)$('er-tnote').textContent=`Accepted ballots come from the Secretary of State's final ballot report. The statewide row uses that report's ${fmt(D.tb.a)} active voters. County active voters come from the official results site and add up to ${fmt(D.tb.ac)}, so county rates can differ slightly from the statewide rate.${T.some(t=>t.fx)?` For ${T.filter(t=>t.fx).map(t=>t.c).join(', ').replace(/, ([^,]*)$/,' and $1')}, the results site's count included inactive voters, so those counties use the Secretary of State's December 1, 2026 active voter count.`:''} The results site lists ${fmt(D.tb.bc)} ballots cast, ${fmt(D.tb.bc-D.tb.b)} more than were accepted, mostly in Grand County.`;
 function drawTurnout(){
   [svg,SW].forEach(s=>s.querySelectorAll('[data-c]').forEach(p=>{const on=p.dataset.c===county;p.classList.toggle('sel',on);if(on&&p.tagName==='path')$('er-paths').appendChild(p);if(on&&p.tagName==='circle')p.parentNode.appendChild(p)}));
   const max=rank[0].r;
