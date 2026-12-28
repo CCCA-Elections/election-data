@@ -168,7 +168,8 @@ function tmChips(){
 function tmVal(pt,ms,f){
   const ps=f.p===''?[0,1,2,3]:[+f.p];let n=0;
   for(const m of ms){
-    if(f.a!==''||f.g!==''){const gs=f.g===''?[0,1,2]:[+f.g],as=f.a===''?[0,1,2,3,4,5,6]:[+f.a];for(const g of gs)for(const a of as)for(const p of ps)n+=pt.s[m][g][a][p];}
+    if(!pt.c&&f.c!==''){if(ms.length<2)return null;const r=pt.ca[f.c];for(const p of ps)n+=r[p];break}
+    if(f.a!==''||f.g!==''||!pt.c){const gs=f.g===''?[0,1,2]:[+f.g],as=f.a===''?[0,1,2,3,4,5,6]:[+f.a];for(const g of gs)for(const a of as)for(const p of ps)n+=pt.s[m][g][a][p];}
     else if(f.c!==''){const r=pt.c[m][f.c];for(const p of ps)n+=r[p];}
     else for(const r of pt.c[m])for(const p of ps)n+=r[p];
   }
@@ -188,16 +189,17 @@ function drawWhen(){
   const where=f.c!==''?`${county} County`:'Colorado';
   $('tm-h').textContent=f.c!==''?`When and how ${county} County voted`:'When and how Colorado voted';
   const MS=tst.m==='both'?[[0],[1]]:tst.m==='all'?[[0,1]]:[[+tst.m]];
-  const els=TEL.filter(e=>tst.sel.has(e.id)), ser=[], small=[];
-  for(const e of els){const ci=TEL.indexOf(e);for(const ms of MS){
+  const els=TEL.filter(e=>tst.sel.has(e.id)), ser=[], small=[], nosp=new Set();
+  for(const e of els){const ci=TEL.indexOf(e);const MSe=e.nc&&f.c!==''&&tst.m==='both'?(nosp.add(e.label),[[0,1]]):MS;for(const ms of MSe){
     const vals=e.pts.map(p=>({x:p.x,t:p.t,v:tmVal(p,ms,f)})), fin=vals[vals.length-1].v;
+    if(vals.some(p=>p.v==null)){nosp.add(e.label);continue}
     const lab=e.label+(ms.length===1&&MS.length>1||tst.m==='0'||tst.m==='1'?', '+MLAB[ms[0]]:'');
     if(f.c!==''&&fin<10){small.push(lab);continue}
     const pts=vals.filter(p=>!(f.c!==''&&p.v>0&&p.v<10)).map(p=>({...p,y:tst.y==='s'?(fin?100*p.v/fin:0):p.v,fin}));
     ser.push({e,ms,lab,col:TCOL[ci%TCOL.length],dash:ms.length===1&&ms[0]===1,pts,fin});
   }}
   const el=$('er-when'),W=1000,Hh=380,L=78,R=30,Tp=26,B=44;el.setAttribute('viewBox',`0 0 ${W} ${Hh}`);
-  if(!ser.length){el.innerHTML=`<text class="lbl" x="${W/2}" y="${Hh/2}" text-anchor="middle">${els.length?'Fewer than 10 ballots in this group, so it is not shown.':'Pick at least one election to compare.'}</text>`;$('tm-leg').innerHTML='';$('er-whensub').textContent='';$('tm-note').textContent='';$('tm-tbl').innerHTML='';return}
+  if(!ser.length){el.innerHTML=`<text class="lbl" x="${W/2}" y="${Hh/2}" text-anchor="middle">${!els.length?'Pick at least one election to compare.':nosp.size?'These elections don\'t split county ballots into mail and in person. Pick All ballots to see them.':'Fewer than 10 ballots in this group, so it is not shown.'}</text>`;$('tm-leg').innerHTML='';$('er-whensub').textContent='';$('tm-note').textContent='';$('tm-tbl').innerHTML='';return}
   const xs=ser.flatMap(s=>s.pts.map(p=>p.x)),x0=Math.floor(Math.min(...xs)),x1=Math.ceil(Math.max(...xs));
   const ymax0=tst.y==='s'?100:Math.max(...ser.flatMap(s=>s.pts.map(p=>p.y)))*1.08||1;
   const step=tst.y==='s'?25:(()=>{const r=ymax0/4,p=Math.pow(10,Math.floor(Math.log10(r))),m=r/p;return (m<=1?1:m<=2?2:m<=5?5:10)*p})(), ymax=tst.y==='s'?100:Math.ceil(ymax0/step)*step;
@@ -222,7 +224,7 @@ function drawWhen(){
   const sun=tot.find(p=>Math.abs(p.x+1)<.01), am=tot.find(p=>p.x>0&&p.x<.5);
   $('er-whensub').textContent=fin>=10&&sun&&am?`In the ${els[0].label}, ${pct(sun.v,fin,0)} of these ballots in ${where} were in by the Sunday before Election Day, and ${pct(am.v,fin,0)} by the morning of Election Day.`:`${where}, cumulative ballots returned by day.`;
   $('tm-tbl').innerHTML='<thead><tr><th>Line</th><th>Report</th><th>Days from Election Day</th><th>Ballots</th><th>Share of final</th></tr></thead><tbody>'+ser.flatMap(s=>s.pts.map(p=>`<tr><td>${esc(s.lab)}</td><td>${esc(ptLab(p.t))}</td><td>${Math.round(p.x)}</td><td>${fmt(p.v)}</td><td>${pct(p.v,s.fin||1,0)}</td></tr>`)).join('')+'</tbody>';
-  $('tm-note').textContent=(small.length?`Fewer than 10 ballots, not shown: ${small.join('; ')}. `:'')+`Each point is one of the state's daily reports, counted as of 11:59 p.m. unless a time is shown. Days are counted from Election Day. "Share of final total" divides each line by its own last report, so elections of different sizes can be compared.`;
+  $('tm-note').textContent=(nosp.size?`For the ${(a=>a.length<2?a[0]:a.slice(0,-1).join(', ')+' and '+a[a.length-1])([...nosp])}, the state's reports don't split each county's ballots into mail and in person, so only all ballots can be shown for ${county} County. `:'')+(small.length?`Fewer than 10 ballots, not shown: ${small.join('; ')}. `:'')+`Each point is one of the state's daily reports, counted as of late that evening (11:30 or 11:59 p.m.) unless a time is shown. Days are counted from Election Day. "Share of final total" divides each line by its own last report, so elections of different sizes can be compared.`+(els.some(e=>/Primary/.test(e.type))?` In primaries, party means the party ballot a voter returned. Unaffiliated voters' ballots that hadn't been sorted to a party yet count as Unaffiliated.`:'');
 }
 
 // ---------- races ----------
