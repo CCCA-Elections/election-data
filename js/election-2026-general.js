@@ -140,6 +140,14 @@ const RT=D.ret, RP=RT.pts, RF=RP[RP.length-1].v;
 const tP=t=>{const m=t.match(/(\d+)-(\d+)-(\d+)T(\d+):(\d+)/);return Date.UTC(+m[1],m[2]-1,+m[3],+m[4],+m[5])/36e5};
 const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const tLab=t=>{const m=t.match(/(\d+)-(\d+)-(\d+)T(\d+):(\d+)/),h=+m[4];return `${MON[m[2]-1]} ${+m[3]}`+(m[4]+m[5]==='2359'?'':`, ${h%12||12}${m[5]!=='00'?':'+m[5]:''} ${h<12?'a.m.':'p.m.'}`)};
+function drawHow(){
+  const cm=county&&RT.byC?.[county], M=cm?cm[0]:RT.mail, IP=cm?cm[1]:RT.inp, MT=M+IP;
+  const C2=2*Math.PI*48,mp=M/MT;$('er-dm').setAttribute('stroke-dasharray',C2.toFixed(2));$('er-dm').setAttribute('stroke-dashoffset',C2.toFixed(2));
+  RAF(()=>RAF(()=>$('er-dm').setAttribute('stroke-dashoffset',(C2*(1-mp)).toFixed(2))));count($('er-dp'),mp*100,v=>v.toFixed(1)+'%');
+  $('er-howsub').textContent=cm?`${county} County, ballots accepted for counting.`:`Share of ballots returned statewide, as of ${RT.asof}.`;
+  $('er-howdl').innerHTML=`<dt>Mail ballot</dt><dd>${fmt(M)} (${pct(M,MT)})</dd><dt>In person</dt><dd>${fmt(IP)} (${pct(IP,MT)})</dd>`;
+  $('er-retnote').textContent=`Ballots returned come from the Secretary of State's daily ballot return reports, so they run slightly higher than the final counted total (${fmt(SB)}).`;
+}
 // ---------- timing: when ballots came in ----------
 const TM=D.tm, TEL=TM?TM.el:[], TCI=TM?Object.fromEntries(TM.counties.map((c,i)=>[c,i])):{};
 const TCOL=['var(--navy)','#c98a1a','#2f8f83','#8a5fb0','#b8576f','#6b7487','#3f8fd2','#7a8a2a'];
@@ -168,6 +176,7 @@ const MLAB=['mail','in person'];
 const dayLab=x=>x===0?'Election Day':x<0?`${-x} days before`:`${x} days after`;
 const ptLab=t=>{const m=t.match(/(\d+)-(\d+)-(\d+)T(\d+):(\d+)/),h=+m[4];return `${MON[m[2]-1]} ${+m[3]}, ${+m[1]}`+(m[4]+m[5]==='2359'?'':`, ${h%12||12}${m[5]!=='00'?':'+m[5]:''} ${h<12?'a.m.':'p.m.'}`)};
 function drawWhen(){
+  drawHow();
   if(!TM)return;
   if(!$('tm-el').children.length&&!$('tm-none').textContent)tmChips();
   const f={p:$('tm-p').value,a:$('tm-a').value,g:$('tm-g').value,c:''};
@@ -211,12 +220,6 @@ function drawWhen(){
   const sun=tot.find(p=>Math.abs(p.x+1)<.01), am=tot.find(p=>p.x>0&&p.x<.5);
   $('er-whensub').textContent=fin>=10&&sun&&am?`In the ${els[0].label}, ${pct(sun.v,fin,0)} of these ballots in ${where} were in by the Sunday before Election Day, and ${pct(am.v,fin,0)} by the morning of Election Day.`:`${where}, cumulative ballots returned by day.`;
   $('tm-note').textContent=(small.length?`Fewer than 10 ballots, not shown: ${small.join('; ')}. `:'')+`Each point is one of the state's daily reports, counted as of 11:59 p.m. unless a time is shown. Days are counted from Election Day. "Share of final total" divides each line by its own last report, so elections of different sizes can be compared.`;
-  const cm=county&&RT.byC?.[county], M=cm?cm[0]:RT.mail, IP=cm?cm[1]:RT.inp, MT=M+IP;
-  const C2=2*Math.PI*48,mp=M/MT;$('er-dm').setAttribute('stroke-dasharray',C2.toFixed(2));$('er-dm').setAttribute('stroke-dashoffset',C2.toFixed(2));
-  RAF(()=>RAF(()=>$('er-dm').setAttribute('stroke-dashoffset',(C2*(1-mp)).toFixed(2))));count($('er-dp'),mp*100,v=>v.toFixed(1)+'%');
-  $('er-howsub').textContent=cm?`${county} County, ballots accepted for counting.`:`Share of ballots returned statewide, as of ${RT.asof}.`;
-  $('er-howdl').innerHTML=`<dt>Mail ballot</dt><dd>${fmt(M)} (${pct(M,MT)})</dd><dt>In person</dt><dd>${fmt(IP)} (${pct(IP,MT)})</dd>`;
-  $('er-retnote').textContent=`Ballots returned come from the Secretary of State's daily ballot return reports, so they run slightly higher than the final counted total (${fmt(SB)}).`;
 }
 
 // ---------- races ----------
