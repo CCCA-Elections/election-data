@@ -148,7 +148,7 @@ function drawHow(){
   RAF(()=>RAF(()=>$('er-dm').setAttribute('stroke-dashoffset',(C2*(1-mp)).toFixed(2))));count($('er-dp'),mp*100,v=>v.toFixed(1)+'%');
   $('er-howsub').textContent=cm?`${county} County, ballots accepted for counting.`:(RT.byC?`Statewide, ballots accepted for counting.`:`Share of ballots returned statewide, as of ${RT.asof}.`);
   $('er-howdl').innerHTML=`<dt>Mail ballot</dt><dd>${fmt(M)} (${pct(M,MT)})</dd><dt>In person</dt><dd>${fmt(IP)} (${pct(IP,MT)})</dd>`;
-  $('er-retnote').textContent=RT.byC?`From the Secretary of State's final ballot activity report. Mail and in-person add up to the ${fmt(SB)} ballots accepted for counting.`:`Ballots returned come from the Secretary of State's daily ballot return reports, so they run slightly higher than the final counted total (${fmt(SB)}).`;
+  $('er-retnote').textContent=RT.byC?(cm?`From the Secretary of State's final ballot activity report. Mail and in-person add up to the ${fmt(MT)} ballots accepted for counting in ${county} County.`:`From the Secretary of State's final ballot activity report. Mail and in-person add up to the ${fmt(SB)} ballots accepted for counting.`):`Ballots returned come from the Secretary of State's daily ballot return reports, so they run slightly higher than the final counted total (${fmt(SB)}).`;
 }
 // ---------- timing: when ballots came in ----------
 const TM=D.tm, TEL=TM?TM.el:[], TCI=TM?Object.fromEntries(TM.counties.map((c,i)=>[c,i])):{};
