@@ -20,7 +20,7 @@ $('rg-home').href=root.dataset.home||'#home';
 let county='', mode='g22';
 const sumv=o=>Object.values(o).reduce((s,v)=>s+(v||0),0);
 const AL={'18-24':'ages 18 to 24','25-34':'ages 25 to 34','35-44':'ages 35 to 44','45-54':'ages 45 to 54','55-64':'ages 55 to 64','65-74':'ages 65 to 74','75+':'ages 75 and over'};
-const grow0=(a,b)=>a&&b?(b-a)/a:null, sh=(o,k)=>o[k]==null?null:o[k]/sumv(o);
+const grow0=(a,b)=>a&&b?(b-a)/a:null, sh=(o,k,a)=>o[k]==null?null:o[k]/(a||sumv(o));  // share of all active voters, so a hidden small count doesn't shrink the base
 const STg={a22:Object.values(D.a22).reduce((s,v)=>s+v,0),a24:Object.values(D.a24).reduce((s,v)=>s+v,0)};
 const M=[
  {g:'Growth',k:'g22',l:'Change in active voters since November 2022',s:'change in active voters, Nov 2022 to Dec 2026',t:'chg',v:c=>c?grow0(D.a22[c],C[c].a):grow0(STg.a22,ST.a)},
@@ -28,9 +28,9 @@ const M=[
  {g:'Voter list',k:'ina',l:'Inactive share of registered voters',s:'of registered voters are inactive',t:'pct',v:c=>{const x=C[c]||ST;return x.i/x.t}},
  {g:'Voter list',k:'pre',l:'Preregistered 16 and 17 year olds per 1,000 active voters',s:'preregistered per 1,000 active voters',t:'per',v:c=>{const x=C[c]||ST;return 1000*x.p/x.a}},
  {g:'Voter list',k:'uo',l:'Military and overseas voters per 1,000 active voters',s:'military and overseas voters per 1,000 active',t:'per',v:c=>{const x=C[c]||ST;return x.u==null?null:1000*x.u/x.a}},
- ...['DEM','REP','UAF','OTH'].map(p=>({g:'Party of active voters',k:'p'+p,l:PN[p]+' share',s:PN[p].toLowerCase(),t:'pct',v:c=>sh((C[c]||ST).pty,p)})),
- ...Object.keys(ST.age).map(a=>({g:'Age of active voters',k:'a'+a,l:'Share '+AL[a],s:AL[a],t:'pct',v:c=>sh((C[c]||ST).age,a)})),
- ...['F','M'].map(g=>({g:'Gender of active voters',k:'s'+g,l:GN[g]+' share',s:GN[g].toLowerCase(),t:'pct',v:c=>sh((C[c]||ST).g,g)}))
+ ...['DEM','REP','UAF','OTH'].map(p=>({g:'Party of active voters',k:'p'+p,l:PN[p]+' share',s:PN[p].toLowerCase(),t:'pct',v:c=>sh((C[c]||ST).pty,p,(C[c]||ST).a)})),
+ ...Object.keys(ST.age).map(a=>({g:'Age of active voters',k:'a'+a,l:'Share '+AL[a],s:AL[a],t:'pct',v:c=>sh((C[c]||ST).age,a,(C[c]||ST).a)})),
+ ...['F','M'].map(g=>({g:'Gender of active voters',k:'s'+g,l:GN[g]+' share',s:GN[g].toLowerCase(),t:'pct',v:c=>sh((C[c]||ST).g,g,(C[c]||ST).a)}))
 ];
 const MM=Object.fromEntries(M.map(m=>[m.k,m]));
 const fv=(m,v,d=1)=>v==null?'not shown':m.t==='chg'?(v>=0?'+':'')+(100*v).toFixed(d)+'%':m.t==='per'?v.toFixed(v<10?1:0):(100*v).toFixed(d)+'%';
@@ -44,11 +44,11 @@ function hero(){
   RAF(()=>RAF(()=>$('rg-rv').setAttribute('stroke-dashoffset',(CR*(1-x.a/x.t)).toFixed(2))));count($('rg-rp'),100*x.a/x.t,v=>v.toFixed(1)+'%');
   const sc=$('rg-scope');if(county){sc.innerHTML=`<span><i class="dot"></i>Showing ${esc(county)} County</span><button type="button" id="rg-all">Show all of Colorado</button>`;sc.hidden=false;$('rg-all').onclick=()=>pick('')}else{sc.hidden=true;sc.innerHTML=''}
 }
-const bars=(el,obj,lab,col)=>{const known=Object.values(obj).reduce((s,v)=>s+(v||0),0),mx=Math.max(...Object.values(obj).map(v=>v||0));
-  el.innerHTML=Object.entries(obj).map(([k,v])=>`<div class="hb"><span>${esc(lab(k))}</span><div class="tr"><div class="f" style="width:0;background:${col(k)}" data-w="${v?(100*v/mx).toFixed(1):0}%"></div></div><span class="v">${v?pct(v,known):'under 10'}</span></div>`).join('');grow(el)};
+const bars=(el,obj,lab,col,base)=>{const known=base||Object.values(obj).reduce((s,v)=>s+(v||0),0),mx=Math.max(...Object.values(obj).map(v=>v||0));
+  el.innerHTML=Object.entries(obj).map(([k,v])=>`<div class="hb"><span>${esc(lab(k))}</span><div class="tr"><div class="f" style="width:0;background:${col(k)}" data-w="${v?(100*v/mx).toFixed(1):0}%"></div></div><span class="v">${v==null?'under 10':pct(v,known)}</span></div>`).join('');grow(el)};
 function who(){
   const x=C[county]||ST;$('rg-wh').textContent=county?`Who's registered in ${county} County`:"Who's registered";
-  bars($('rg-pty'),x.pty,k=>PN[k],k=>PC[k]);bars($('rg-age'),x.age,k=>k==='75+'?'75 and over':k,()=>'var(--navy)');bars($('rg-g'),x.g,k=>GN[k],()=>'var(--pres)');
+  bars($('rg-pty'),x.pty,k=>PN[k],k=>PC[k],x.a);bars($('rg-age'),x.age,k=>k==='75+'?'75 and over':k,()=>'var(--navy)',x.a);bars($('rg-g'),x.g,k=>GN[k],()=>'var(--pres)',x.a);
 }
 // map
 const svg=$('rg-map'),G=D.geo;svg.setAttribute('viewBox',`0 0 ${G.w} ${G.h}`);

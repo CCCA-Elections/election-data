@@ -10,7 +10,7 @@ const RAF=window.requestAnimationFrame?window.requestAnimationFrame.bind(window)
 function count(el,to,f,dur=1000){if(RM||!window.requestAnimationFrame){el.textContent=f(to);return}const t0=performance.now(),tok=(el._tok=(el._tok||0)+1);const st=t=>{if(el._tok!==tok)return;const k=Math.min(1,(t-t0)/dur),e=1-Math.pow(1-k,3);el.textContent=f(to*e);if(k<1)requestAnimationFrame(st)};requestAnimationFrame(st)}
 const grow=sc=>{const els=[...sc.querySelectorAll('[data-w]')];if(RM){els.forEach(e=>e.style.width=e.dataset.w);return}RAF(()=>RAF(()=>els.forEach(e=>e.style.width=e.dataset.w)))};
 const C=D.c, names=Object.keys(C).sort();
-const SB=names.reduce((s,c)=>s+C[c].b,0), SA=names.reduce((s,c)=>s+C[c].a,0), SR=SB/SA;
+const SB=D.sb||names.reduce((s,c)=>s+C[c].b,0), SA=D.sa||names.reduce((s,c)=>s+C[c].a,0), SR=SB/SA;
 const bins=[0,.6,.65,.7,.75,9], ramp=['#c9d6ec','#94acd6','#5f80bd','#344f8f','#16275a'], shade=r=>ramp[bins.findIndex((b,i)=>r>=b&&r<bins[i+1])];
 const PC={DEM:'var(--dem)',REP:'var(--rep)',UAF:'var(--navy)',OTH:'var(--oth)'}, PN={DEM:'Democratic',REP:'Republican',UAF:'Unaffiliated',OTH:'Other parties'};
 const link=(base,c)=>c?base+(base.includes('?')?'&':'?')+'county='+encodeURIComponent(c):base;
@@ -18,7 +18,7 @@ const EU=root.dataset.election||'#election-2026-general', RU=root.dataset.reg||'
 let county='';
 $('hm-asof').textContent='as of '+D.regAsof;
 // hero
-const figs=[[D.regA,fmt,'Active voters, '+D.regAsof.replace(/, \d{4}$/,'')],[SB,fmt,'Ballots cast, 2026 General'],[64,v=>fmt(v),'Counties'],[D.bqPass+' of '+D.bqN,0,'Ballot measures passed']];
+const figs=[[D.regA,fmt,'Active voters, '+D.regAsof.replace(/, \d{4}$/,'')],[SB,fmt,'Accepted ballots, 2026 General'],[64,v=>fmt(v),'Counties'],[D.bqPass+' of '+D.bqN,0,'Ballot measures passed']];
 $('hm-figs').innerHTML=figs.map((x,i)=>`<div class="fig"><b id="hm-f${i}"></b><span>${esc(x[2])}</span></div>`).join('');
 figs.forEach((x,i)=>typeof x[0]==='number'?count($('hm-f'+i),x[0],x[1]):$('hm-f'+i).textContent=x[0]);
 const CR=2*Math.PI*52;$('hm-rv').setAttribute('stroke-dasharray',CR.toFixed(2));$('hm-rv').setAttribute('stroke-dashoffset',CR.toFixed(2));
@@ -48,10 +48,10 @@ function pick(c){
   county=c;$('hm-county').value=c;
   svg.querySelectorAll('path').forEach(p=>{const on=p.dataset.c===c;p.classList.toggle('sel',on);if(on)svg.appendChild(p)});
   const x=C[c];
-  if(!x){$('hm-card').innerHTML=`<p class="sub" style="margin:0">Statewide, 2026 General</p><div class="big" id="hm-cb"></div><dl><dt>Ballots cast</dt><dd>${fmt(SB)}</dd><dt>Active voters on election day</dt><dd>${fmt(SA)}</dd></dl><p class="note">Pick a county to see its turnout, registration and how its voters returned ballots.</p><div class="btns"><a class="btn" href="${EU}">2026 election</a><a class="btn o" href="${RU}">Registration</a></div>`;count($('hm-cb'),SR*100,v=>v.toFixed(1)+'%',700);return}
+  if(!x){$('hm-card').innerHTML=`<p class="sub" style="margin:0">Statewide, 2026 General</p><div class="big" id="hm-cb"></div><dl><dt>Accepted ballots</dt><dd>${fmt(SB)}</dd><dt>Active voters on election day</dt><dd>${fmt(SA)}</dd></dl><p class="note">Turnout is accepted ballots divided by active voters, from the Secretary of State's final 2026 General ballot report. Pick a county to see its turnout, registration and how its voters returned ballots.</p><div class="btns"><a class="btn" href="${EU}">2026 election</a><a class="btn o" href="${RU}">Registration</a></div>`;count($('hm-cb'),SR*100,v=>v.toFixed(1)+'%',700);return}
   const pt=Object.entries(x.pty), known=pt.reduce((s,[,v])=>s+(v||0),0);
   $('hm-card').innerHTML=`<p class="sub" style="margin:0">${esc(c)} County turnout, 2026 General</p><div class="big" id="hm-cb"></div>
-  <dl><dt>Ballots cast</dt><dd>${fmt(x.b)}</dd><dt>Returned by mail ballot</dt><dd>${pct(x.m,x.m+x.ip)}</dd><dt>Active voters, ${D.regAsof.replace(/, \d{4}$/,'')}</dt><dd>${fmt(x.ra)}</dd></dl>
+  <dl><dt>Accepted ballots</dt><dd>${fmt(x.b)}</dd><dt>Returned by mail ballot</dt><dd>${pct(x.m,x.m+x.ip)}</dd><dt>Active voters, ${D.regAsof.replace(/, \d{4}$/,'')}</dt><dd>${fmt(x.ra)}</dd></dl>
   <p class="sub" style="margin-top:14px">Active voters by party</p><div class="pbar">${pt.filter(([,v])=>v).map(([k,v])=>`<i style="width:0;background:${PC[k]}" data-w="${(100*v/known).toFixed(2)}%" title="${PN[k]} ${pct(v,known)}"></i>`).join('')}</div>
   <div class="leg">${pt.map(([k,v])=>`<span><i class="sw" style="background:${PC[k]}"></i>${PN[k]} ${v?pct(v,known,0):'fewer than 10'}</span>`).join('')}</div>
   <div class="btns"><a class="btn" href="${link(EU,c)}">2026 election in ${esc(c)}</a><a class="btn o" href="${link(RU,c)}">Registration in ${esc(c)}</a></div>`;
