@@ -431,6 +431,7 @@ const PMG={},PMX={sel:null,p:''};
       const L=E.contests.filter(c=>c.cc[county]&&PJ.v[c.id]).map(c=>{const v={};PJ.v[c.id].forEach(r=>{if(pi[r[0]])v[pi[r[0]]]=r.slice(1)});return{id:String(c.id),name:label(c),c,cands:c.cands,col:colors(c),yn:isYN(c),v,nm}});
       if(PJ.st&&PJ.st.length){const v={};PJ.st.forEach(([i,reg,b])=>{if(pi[i]&&reg)v[pi[i]]=[b,reg]});L.push({id:'turnout',name:'Turnout: ballots cast as a share of registered voters',c:{cat:'Turnout'},cands:[{n:'Ballots cast'},{n:'Registered voters'}],col:[TPAL[4],TPAL[0]],yn:false,v,nm,tv:true})}
       return L}
+    if(E.k!=='2024-11-general')return[];
     return Object.entries(G.r).map(([k,r])=>{const cands=r.c.map((n,i)=>({n,p:PCODE[r.pt[i]]||''}));const c={name:r.n,cands,pp:''};const v={};G.p.forEach((p,i)=>v[p]=r.v[i]);return{id:k,name:r.n,c,cands,col:colors(c),yn:false,v}});
   }
   const lead=(X,a)=>{const t=a.reduce((s,b)=>s+b,0);if(!t)return null;const o=a.map((_,i)=>i).sort((p,q)=>a[q]-a[p]);
@@ -498,7 +499,7 @@ function load(k){
     ['race','bq','jud'].forEach(id=>{CV[id].reset();const has=CV[id].list.length;$('tb-'+id).hidden=!has;if(!has&&tab===id)tab='turn'});
     const hw=!!E.wv;$('tb-who').hidden=!hw;if(!hw&&tab==='who')tab='turn';
     const hp=!!(IDX.find(x=>x.k===E.k)||{}).prec;$('tb-dst').hidden=!hp;if(!hp&&tab==='dst')tab='turn';if(hp)DS.reset();
-    const hm=!!PM[E.k];$('tb-pmap').hidden=!hm;if(!hm&&tab==='pmap')tab='turn';
+    const hm=!!PM[E.k]&&(hp||E.k==='2024-11-general');$('tb-pmap').hidden=!hm;if(!hm&&tab==='pmap')tab='turn';
     const want=qs.get('contest');if(want&&!E._seen&&tab==='pmap'){PMX.sel=want}else if(want&&!E._seen&&tab==='dst'){const c=E.contests.find(x=>String(x.id)===want);if(c)DS.sel=c.id}else if(want&&!E._seen){const c=E.contests.find(x=>String(x.id)===want);if(c){const id=Object.keys(CATS).find(t=>CATS[t](c));CV[id].sel=c.id}}E._seen=1;
     hero();setTab(tab)};
   if(cache[k])return go(cache[k]);
