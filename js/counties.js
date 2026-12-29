@@ -29,8 +29,8 @@
    '.ccca-sub .lb{flex:0 0 auto;color:#5b6680;font-weight:500;font-size:13px;margin-right:6px}'+
    '.ccca-sub a{flex:0 0 auto;white-space:nowrap;color:#1d2b4b!important;font-weight:600!important;text-decoration:none!important;padding:7px 12px;border-radius:999px;border:1px solid #dfe5ef;background:#fff}'+
    '.ccca-sub a:hover{background:#eef2f8}.ccca-sub a:focus-visible{outline:2px solid #c8402f;outline-offset:1px}'+
-   '.ccca-sub a[aria-current=page]{border-color:#c8402f;box-shadow:inset 0 0 0 1px #c8402f;color:#c8402f!important}'+
-   '.dark .ccca-sub .lb{color:#a4afc4}.dark .ccca-sub a{background:#16213a;border-color:#2a3854;color:#e8edf6!important}.dark .ccca-sub a[aria-current=page]{border-color:#e06a5a;box-shadow:inset 0 0 0 1px #e06a5a;color:#ffb3a8!important}.dark .ccca-nav a[aria-current=true]{background:#c8402f;color:#fff!important}'+
+   '.ccca-sub a[aria-current=page]{background:#eef2f8;border-color:#1d2b4b}'+
+   '.dark .ccca-sub .lb{color:#a4afc4}.dark .ccca-sub a{background:#16213a;border-color:#2a3854;color:#e8edf6!important}.dark .ccca-sub a[aria-current=page]{background:#22304d;border-color:#e8edf6}.dark .ccca-nav a[aria-current=true]{background:#c8402f;color:#fff!important}'+
    '@media print{.ccca-nav,.ccca-sub,.ccca-csv,.ccca-pic{display:none}}';
    document.head.appendChild(st)}
   var nav=document.createElement('nav');nav.className='ccca-nav';nav.setAttribute('aria-label','Colorado election data pages');
