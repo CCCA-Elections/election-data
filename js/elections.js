@@ -413,7 +413,9 @@ const DS={type:'cd',d:'',sel:null,list:[]};
 }
 
 // ---------- precinct map ----------
-const PM={'2016-11-general':'2016','2020-11-general':'2020','2024-11-general':'2024'};
+/* Each election uses the map whose precinct numbers match its own best: 2018 matches the 2020 map, and 2022 (after redistricting) the 2024 map. */
+const PM={'2016-11-general':'2016','2018-11-general':'2020','2020-11-general':'2020','2022-11-general':'2024','2024-11-general':'2024'};
+const TPAL=['#dbe6f2','#b3c9e2','#86a7cf','#5a82b5','#3a5f93','#293b61'],TCUT=[50,60,70,80,90];
 const PMSRC={2016:'the Voting and Election Science Team',2020:'the Voting and Election Science Team',2024:'the Redistricting Data Hub'};
 const PMG={},PMX={sel:null,p:''};
 {
@@ -424,7 +426,11 @@ const PMG={},PMX={sel:null,p:''};
   const op=m=>m<5?.38:m<10?.55:m<20?.72:m<35?.87:1;
   // contests: official precinct results where the page has them, else the map file's own results
   function contests(G,PJ){
-    if(PJ){return E.contests.filter(c=>c.cc[county]&&PJ.v[c.id]).map(c=>{const pi={},v={};PJ.p.forEach((p,i)=>pi[i]=p);PJ.v[c.id].forEach(r=>v[pi[r[0]]]=r.slice(1));return{id:String(c.id),name:label(c),c,cands:c.cands,col:colors(c),yn:isYN(c),v}})}
+    if(PJ){const gs=new Set(G.p),suf={};G.p.forEach(p=>{const k=p.slice(5);suf[k]=suf[k]===undefined?p:null});
+      const pi={},nm={};PJ.p.forEach((p,i)=>{const m=gs.has(p)?p:suf[p.slice(5)];if(m&&!nm[m]){pi[i]=m;nm[m]=p}});
+      const L=E.contests.filter(c=>c.cc[county]&&PJ.v[c.id]).map(c=>{const v={};PJ.v[c.id].forEach(r=>{if(pi[r[0]])v[pi[r[0]]]=r.slice(1)});return{id:String(c.id),name:label(c),c,cands:c.cands,col:colors(c),yn:isYN(c),v,nm}});
+      if(PJ.st&&PJ.st.length){const v={};PJ.st.forEach(([i,reg,b])=>{if(pi[i]&&reg)v[pi[i]]=[b,reg]});L.push({id:'turnout',name:'Turnout: ballots cast as a share of registered voters',c:{cat:'Turnout'},cands:[{n:'Ballots cast'},{n:'Registered voters'}],col:[TPAL[4],TPAL[0]],yn:false,v,nm,tv:true})}
+      return L}
     return Object.entries(G.r).map(([k,r])=>{const cands=r.c.map((n,i)=>({n,p:PCODE[r.pt[i]]||''}));const c={name:r.n,cands,pp:''};const v={};G.p.forEach((p,i)=>v[p]=r.v[i]);return{id:k,name:r.n,c,cands,col:colors(c),yn:false,v}});
   }
   const lead=(X,a)=>{const t=a.reduce((s,b)=>s+b,0);if(!t)return null;const o=a.map((_,i)=>i).sort((p,q)=>a[q]-a[p]);
@@ -441,7 +447,8 @@ const PMG={},PMX={sel:null,p:''};
   const endDrag=()=>{drag=null};svg.addEventListener('pointerup',endDrag);svg.addEventListener('pointercancel',endDrag);
   $('pm-c').addEventListener('change',e=>{PMX.sel=e.target.value;PMX.p='';drawPM();url()});
   svg.addEventListener('mousemove',e=>{const p=e.target.dataset&&e.target.dataset.p;if(!p||!cur){hideTip();return}const a=cur.X.v[p],L=a&&lead(cur.X,a);
-    showTip(e,`<b>Precinct ${p}</b><br>${L?`${esc(cur.X.cands[L.i].n)} ${L.pct.toFixed(1)}%<br>${fmt(L.t)} votes`:'No results match this precinct'}`)});
+    const X=cur.X,pn=(X.nm&&X.nm[p])||p;
+    showTip(e,`<b>Precinct ${pn}</b><br>${X.tv?(a?`Turnout ${(100*a[0]/a[1]).toFixed(1)}%<br>${fmt(a[0])} of ${fmt(a[1])} registered voters`:'No results match this precinct'):L?`${esc(X.cands[L.i].n)} ${L.pct.toFixed(1)}%<br>${fmt(L.t)} votes`:'No results match this precinct'}`)});
   svg.addEventListener('mouseleave',hideTip);
   svg.addEventListener('click',e=>{if(moved){moved=false;return}const p=e.target.dataset&&e.target.dataset.p;if(p&&cur&&cur.X.v[p]){PMX.p=PMX.p===p?'':p;card()}});
   $('pm-card').addEventListener('change',e=>{if(e.target.id==='pm-pick'){PMX.p=e.target.value;card()}});
@@ -449,13 +456,16 @@ const PMG={},PMX={sel:null,p:''};
     svg.querySelectorAll('path.sel').forEach(x=>x.classList.remove('sel'));
     const el=PMX.p&&svg.querySelector(`path[data-p="${PMX.p}"]`);if(el){el.classList.add('sel');svg.appendChild(el)}
     const ids=G.p.filter(p=>X.v[p]&&X.v[p].some(Boolean));
-    let a,head,sub;
-    if(PMX.p&&X.v[PMX.p]){a=X.v[PMX.p];head=`Precinct ${PMX.p}`;sub=cur.PJ?'Official count for this precinct.':'Count for this precinct.'}
+    let a,head,sub;const pn=p=>(X.nm&&X.nm[p])||p;
+    if(X.tv){a=PMX.p&&X.v[PMX.p]?X.v[PMX.p]:ids.reduce((s,p)=>[s[0]+X.v[p][0],s[1]+X.v[p][1]],[0,0]);
+      $('pm-card').innerHTML=`<p class="rhead" style="margin:0">${esc(PMX.p&&X.v[PMX.p]?'Precinct '+pn(PMX.p):county+' County, all mapped precincts')}</p><p class="sub">Ballots cast as a share of all registered voters, active and inactive.</p><p style="margin:10px 0 0;font-size:40px;font-weight:800;color:var(--ink);letter-spacing:-.03em;line-height:1">${(100*a[0]/(a[1]||1)).toFixed(1)}%</p><p class="sub">${fmt(a[0])} ballots cast, ${fmt(a[1])} registered voters</p>`+
+        `<label style="margin-top:14px;display:block">Find a precinct<select id="pm-pick"><option value="">All precincts</option>${ids.slice().sort((x,y)=>pn(x).localeCompare(pn(y))).map(p=>`<option value="${p}"${p===PMX.p?' selected':''}>${pn(p)}</option>`).join('')}</select></label>`;return}
+    if(PMX.p&&X.v[PMX.p]){a=X.v[PMX.p];head=`Precinct ${pn(PMX.p)}`;sub=cur.PJ?'Official count for this precinct.':'Count for this precinct.'}
     else{a=X.cands.map((_,j)=>ids.reduce((s,p)=>s+(X.v[p][j]||0),0));head=`${county} County, all mapped precincts`;sub=`${ids.length} ${ids.length===1?'precinct':'precincts'} with results. Tap a precinct to see its count.`}
     const L=lead(X,a),tot=(L&&L.t)||1;
     $('pm-card').innerHTML=`<p class="rhead" style="margin:0">${esc(head)}</p><p class="sub">${esc(sub)}</p>`+
       (L?(()=>{const top=L.o.slice(0,4),rest=L.o.slice(4),rv=rest.reduce((t,i)=>t+a[i],0),row=(n,v,c)=>{const p=100*v/tot;return `<div class="cand"><span class="nm">${esc(n)}</span><span class="num"><b>${p.toFixed(1)}%</b> · ${fmt(v)}</span><div class="track"><div class="fill" style="width:0;background:${c}" data-w="${p.toFixed(2)}%"></div></div></div>`};return `<div class="res">${top.map(i=>row(X.cands[i].n,a[i],X.col[i])).join('')}${rest.length?row(`Everyone else (${rest.length})`,rv,'var(--oth)'):''}</div>`})():'<p class="sub">No votes recorded.</p>')+
-      `<label style="margin-top:14px;display:block">Find a precinct<select id="pm-pick"><option value="">All precincts</option>${ids.slice().sort().map(p=>`<option${p===PMX.p?' selected':''}>${p}</option>`).join('')}</select></label>`;
+      `<label style="margin-top:14px;display:block">Find a precinct<select id="pm-pick"><option value="">All precincts</option>${ids.slice().sort((x,y)=>pn(x).localeCompare(pn(y))).map(p=>`<option value="${p}"${p===PMX.p?' selected':''}>${pn(p)}</option>`).join('')}</select></label>`;
     grow($('pm-card'))}
   window.drawPM=function(){const era=PM[E.k];if(!era)return;const tk=++tok;cur=null;
     $('pm-h').textContent=county?`${county} County precincts`:'Precinct map';
@@ -468,13 +478,16 @@ const PMG={},PMX={sel:null,p:''};
       const X=XS.find(x=>x.id===PMX.sel);cur={X,G,PJ};
       if(!VB||cur.G!==PMX.lastG){Z=1;VB=[0,0]}PMX.lastG=G;svg.setAttribute('viewBox',`0 0 ${G.w} ${G.h}`);
       let lc={},nr=0;
-      svg.innerHTML=G.p.map((p,i)=>{const a=X.v[p],L=a&&lead(X,a);if(!L){nr++;return `<path d="${G.d[i]}" class="nr" data-p="${p}"></path>`}lc[L.i]=1;return `<path d="${G.d[i]}" data-p="${p}" fill="${X.col[L.i]}" fill-opacity="${op(L.m)}"></path>`}).join('');
+      const tb=t=>{let k=0;while(k<TCUT.length&&t>=TCUT[k])k++;return k};
+      if(X.tv){svg.innerHTML=G.p.map((p,i)=>{const a=X.v[p];if(!a){nr++;return `<path d="${G.d[i]}" class="nr" data-p="${p}"></path>`}return `<path d="${G.d[i]}" data-p="${p}" fill="${TPAL[tb(100*a[0]/a[1])]}"></path>`}).join('')}
+      else svg.innerHTML=G.p.map((p,i)=>{const a=X.v[p],L=a&&lead(X,a);if(!L){nr++;return `<path d="${G.d[i]}" class="nr" data-p="${p}"></path>`}lc[L.i]=1;return `<path d="${G.d[i]}" data-p="${p}" fill="${X.col[L.i]}" fill-opacity="${op(L.m)}"></path>`}).join('');
       const won=Object.keys(lc).map(Number).sort((p,q)=>p-q);
       svg.setAttribute('aria-label',`Map of ${county} County precincts shaded by who led in ${X.name}. Use the precinct list beside the map to read each precinct's count.`);
-      $('pm-leg').innerHTML=won.map(i=>`<span><i class="sw" style="background:${X.col[i]}"></i>${esc(X.cands[i].n)} led</span>`).join('')+(nr?`<span><i class="sw" style="background:var(--track)"></i>No matching results</span>`:'')+
+      $('pm-leg').innerHTML=X.tv?`<div class="pmscale"><span>Under 50%</span>${TPAL.map(c=>`<i style="background:${c}"></i>`).join('')}<span>90% and up</span></div><p class="sub" style="margin:4px 0 0;width:100%">Each step is 10 points of turnout.</p>`+(nr?`<span><i class="sw" style="background:var(--track)"></i>No matching results</span>`:''):won.map(i=>`<span><i class="sw" style="background:${X.col[i]}"></i>${esc(X.cands[i].n)} led</span>`).join('')+(nr?`<span><i class="sw" style="background:var(--track)"></i>No matching results</span>`:'')+
         `<div class="pmscale"><span>Closer</span><i style="background:var(--ink);opacity:.38"></i><i style="background:var(--ink);opacity:.55"></i><i style="background:var(--ink);opacity:.72"></i><i style="background:var(--ink);opacity:.87"></i><i style="background:var(--ink)"></i><span>Wider lead</span></div>`;
-      $('pm-hs').textContent=`${X.name} · ${G.p.length} ${G.p.length===1?'precinct':'precincts'} on the ${era} map. Darker shading means a wider lead.`;
-      $('pm-note').textContent=`Precinct lines come from a statewide map of the ${era} General built by ${PMSRC[era]} from Census Bureau and county maps. Counties sometimes add, split or redraw precincts, so a few lines may not match what the county used, and precincts in gray have no results that match this map. `+(PJ?'Results are the official precinct counts from the Secretary of State.':`Results are the Secretary of State's precinct counts as compiled by ${PMSRC[era]}, with smaller candidates and write-ins combined.`);
+      $('pm-hs').textContent=`${X.name} · ${G.p.length} ${G.p.length===1?'precinct':'precincts'} on the ${era} map. `+(X.tv?'Darker shading means higher turnout.':'Darker shading means a wider lead.');
+      const ey=E.k.slice(0,4);
+      $('pm-note').textContent=`Precinct lines come from a statewide map of the ${era} General built by ${PMSRC[era]} from Census Bureau and county maps.`+(ey!==era?` This ${ey} election is drawn on the ${era} map because its precinct numbers match that map most closely.`:'')+` Counties sometimes add, split or redraw precincts, so a few lines may not match what the county used, and precincts in gray have no results that match this map. `+(PJ?'Results are the official precinct counts from the Secretary of State.':`Results are the Secretary of State's precinct counts as compiled by ${PMSRC[era]}, with smaller candidates and write-ins combined.`);
       setVB();card();url()}).catch(err=>{$('pm-hs').textContent='The precinct map could not load. Please refresh the page.';console.error('CCCA pmap',err)})};
 }
 
