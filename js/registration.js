@@ -11,16 +11,16 @@
   if(!document.getElementById('ccca-nav-css')){var st=document.createElement('style');st.id='ccca-nav-css';st.textContent=
    '.ccca-nav{display:flex;align-items:center;gap:4px;margin:14px 0 22px;padding:5px;border:1px solid #dfe5ef;border-radius:14px;background:#fff;box-shadow:0 1px 2px rgba(17,26,49,.05);overflow-x:auto;scrollbar-width:none;font:600 14px/1.2 Inter,system-ui,-apple-system,sans-serif}'+
    '.ccca-nav::-webkit-scrollbar{display:none}'+
-   '.ccca-nav a,.ccca-nav button{flex:0 0 auto;white-space:nowrap;color:#1d2b4b;text-decoration:none;padding:10px 14px;border-radius:10px;border:0;background:none;font:inherit;cursor:pointer}'+
+   '.ccca-nav a,.ccca-nav button{flex:0 0 auto;white-space:nowrap;color:#1d2b4b!important;font-weight:600!important;text-decoration:none!important;padding:10px 14px;border-radius:10px;border:0;background:none;font:inherit;cursor:pointer}'+
    '.ccca-nav a:hover,.ccca-nav button:hover{background:#eef2f8}'+
    '.ccca-nav a:focus-visible,.ccca-nav button:focus-visible{outline:2px solid #c8402f;outline-offset:1px}'+
-   '.ccca-nav a[aria-current=page]{background:#1d2b4b;color:#fff}'+
+   '.ccca-nav a[aria-current=page]{background:#1d2b4b;color:#fff!important}'+
    '.ccca-nav .sp{flex:1 1 auto;min-width:8px}'+
-   '.ccca-nav button{color:#5b6680;font-weight:500}'+
-   '.dark .ccca-nav{background:#16213a;border-color:#2a3854}.dark .ccca-nav a,.dark .ccca-nav button{color:#e8edf6}.dark .ccca-nav a:hover,.dark .ccca-nav button:hover{background:#22304d}.dark .ccca-nav a[aria-current=page]{background:#c8402f;color:#fff}'+
+   '.ccca-nav button{color:#5b6680!important;font-weight:500!important}'+
+   '.dark .ccca-nav{background:#16213a;border-color:#2a3854}.dark .ccca-nav a,.dark .ccca-nav button{color:#e8edf6!important}.dark .ccca-nav a:hover,.dark .ccca-nav button:hover{background:#22304d}.dark .ccca-nav a[aria-current=page]{background:#c8402f;color:#fff!important}'+
    '.ccca-csv{display:inline-block;margin:6px 0 2px;padding:4px 10px;border:1px solid #dfe5ef;border-radius:8px;background:none;color:#5b6680;font:500 13px/1.3 Inter,system-ui,sans-serif;cursor:pointer}'+
    '.ccca-csv:hover{background:#eef2f8;color:#1d2b4b}.dark .ccca-csv{border-color:#2a3854;color:#a4afc4}'+
-   '.ccca-about{margin:22px 0 4px;padding-top:14px;border-top:1px solid #dfe5ef;font:400 13px/1.5 Inter,system-ui,sans-serif;color:#5b6680}.ccca-about a{color:#1d2b4b;font-weight:600}.dark .ccca-about{border-color:#2a3854;color:#a4afc4}.dark .ccca-about a{color:#e8edf6}'+
+   '.ccca-about{margin:22px 0 4px;padding-top:14px;border-top:1px solid #dfe5ef;font:400 13px/1.5 Inter,system-ui,sans-serif;color:#5b6680}.ccca-about a{color:#1d2b4b!important;font-weight:600!important}.dark .ccca-about{border-color:#2a3854;color:#a4afc4}.dark .ccca-about a{color:#e8edf6!important}'+
    '@media print{.ccca-nav,.ccca-csv{display:none}}';
    document.head.appendChild(st)}
   var nav=document.createElement('nav');nav.className='ccca-nav';nav.setAttribute('aria-label','Colorado election data pages');
