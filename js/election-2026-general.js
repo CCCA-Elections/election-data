@@ -155,7 +155,7 @@ function drawHero(){
     $('er-scope').hidden=false;$('er-all').onclick=()=>pick('');
   }else{
     $('er-head').innerHTML=`<em>${(SB/1e6).toFixed(2)} million</em> Coloradans cast a ballot in 2026`;
-    figs([[SB,fmt,'Accepted ballots'],[SA,fmt,'Active voters'],[T.filter(x=>x.r>=.7).length,v=>fmt(v),'Counties at 70% or higher'],[BQ.filter(passed).length+' of '+BQ.length,0,'Ballot measures passed']]);
+    figs([[SB,fmt,'Accepted ballots'],[SA,fmt,'Active voters'],[T.filter(x=>Math.round(x.r*1000)>=700).length,v=>fmt(v),'Counties at 70% or higher'],[BQ.filter(passed).length+' of '+BQ.length,0,'Ballot measures passed']]);
     ring(SR); $('er-rl').textContent='turnout';
     $('er-scope').hidden=true;$('er-scope').innerHTML='';
   }
@@ -222,7 +222,7 @@ function drawTurnout(){
     $('er-t-h').textContent=`Turnout in ${t.c} County`;
   }else{
     const hi=rank[0],lo=rank[63];
-    $('er-cty').innerHTML=`<p class="sub" style="margin:0">Statewide turnout</p><div class="big" id="er-cb"></div><dl><dt>Highest</dt><dd>${esc(hi.c)}, ${pct(hi.b,hi.a)}</dd><dt>Lowest</dt><dd>${esc(lo.c)}, ${pct(lo.b,lo.a)}</dd><dt>Counties at 70% or more</dt><dd>${T.filter(x=>x.r>=.7).length}</dd></dl>`;
+    $('er-cty').innerHTML=`<p class="sub" style="margin:0">Statewide turnout</p><div class="big" id="er-cb"></div><dl><dt>Highest</dt><dd>${esc(hi.c)}, ${pct(hi.b,hi.a)}</dd><dt>Lowest</dt><dd>${esc(lo.c)}, ${pct(lo.b,lo.a)}</dd><dt>Counties at 70% or more</dt><dd>${T.filter(x=>Math.round(x.r*1000)>=700).length}</dd></dl>`;
     count($('er-cb'),SR*100,v=>v.toFixed(1)+'%',700);
     $('er-t-h').textContent='Turnout by county';
   }

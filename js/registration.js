@@ -122,7 +122,7 @@ const STg={a22:Object.values(D.a22).reduce((s,v)=>s+v,0),a24:Object.values(D.a24
 const M=[
  {g:'Growth',k:'g22',l:'Change in active voters since November 2022',s:'change in active voters, Nov 2022 to Dec 2026',t:'chg',v:c=>c?grow0(D.a22[c],C[c].a):grow0(STg.a22,ST.a)},
  {g:'Growth',k:'g24',l:'Change in active voters since November 2024',s:'change in active voters, Nov 2024 to Dec 2026',t:'chg',v:c=>c?grow0(D.a24[c],C[c].a):grow0(STg.a24,ST.a)},
- {g:'Voter list',k:'ina',l:'Inactive share of registered voters',s:'of registered voters are inactive',t:'pct',v:c=>{const x=C[c]||ST;return x.i/x.t}},
+ {g:'Voter list',k:'ina',l:'Inactive share of voters, not counting preregistered',s:'of voters are inactive',t:'pct',v:c=>{const x=C[c]||ST;return x.i/(x.t-x.p)}},
  {g:'Voter list',k:'pre',l:'Preregistered 16 and 17 year olds per 1,000 active voters',s:'preregistered per 1,000 active voters',t:'per',v:c=>{const x=C[c]||ST;return 1000*x.p/x.a}},
  {g:'Voter list',k:'uo',l:'Military and overseas voters per 1,000 active voters',s:'military and overseas voters per 1,000 active',t:'per',v:c=>{const x=C[c]||ST;return x.u==null?null:1000*x.u/x.a}},
  ...['DEM','REP','UAF','OTH'].map(p=>({g:'Party of active voters',k:'p'+p,l:PN[p]+' share',s:PN[p].toLowerCase(),t:'pct',v:c=>sh((C[c]||ST).pty,p,(C[c]||ST).a)})),
@@ -138,7 +138,7 @@ function hero(){
   $('rg-head').innerHTML=county?`${esc(nm)} has <em>${fmt(x.a)}</em> active voters`:`<em>${(x.a/1e6).toFixed(2)} million</em> active voters in Colorado`;
   const f=[[x.a,'Active voters'],[x.i,'Inactive voters'],[x.p,'Preregistered, ages 16 and 17'],[x.t,'Total registered']];
   $('rg-figs').innerHTML=f.map((v,i)=>`<div class="fig"><b id="rg-f${i}"></b><span>${v[1]}</span></div>`).join('');f.forEach((v,i)=>count($('rg-f'+i),v[0],fmt));
-  RAF(()=>RAF(()=>$('rg-rv').setAttribute('stroke-dashoffset',(CR*(1-x.a/x.t)).toFixed(2))));count($('rg-rp'),100*x.a/x.t,v=>v.toFixed(1)+'%');
+  RAF(()=>RAF(()=>$('rg-rv').setAttribute('stroke-dashoffset',(CR*(1-x.a/(x.t-x.p))).toFixed(2))));count($('rg-rp'),100*x.a/(x.t-x.p),v=>v.toFixed(1)+'%');
   const sc=$('rg-scope');if(county){sc.innerHTML=`<span><i class="dot"></i>Showing ${esc(county)} County</span><button type="button" id="rg-all">Show all of Colorado</button>`;sc.hidden=false;$('rg-all').onclick=()=>pick('')}else{sc.hidden=true;sc.innerHTML=''}
 }
 const bars=(el,obj,lab,col,base)=>{const known=base||Object.values(obj).reduce((s,v)=>s+(v||0),0),mx=Math.max(...Object.values(obj).map(v=>v||0));
