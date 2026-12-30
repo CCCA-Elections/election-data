@@ -57,7 +57,7 @@
   // CSV buttons under each data table
   var csvName=function(t){var h=t.closest('section,.card,.panel');h=h&&h.querySelector('h3,h4');return ((h?h.textContent:page)+(cur()?' '+cur():'')).trim().replace(/[^A-Za-z0-9]+/g,'-').replace(/^-|-$/g,'').toLowerCase()||'table'};
   var csv=function(t){return [].map.call(t.rows,function(r){return [].map.call(r.cells,function(c){var x=(c.innerText||c.textContent).replace(/\s+/g,' ').trim();return /[",\n]/.test(x)?'"'+x.replace(/"/g,'""')+'"':x}).join(',')}).join('\r\n')};
-  var add=function(){[].forEach.call(root.querySelectorAll('table'),function(t){if(!t.tHead||t.rows.length<3)return;var w=t.parentElement;var anchor=(w&&w.children.length===1&&w!==root)?w:t;var n=anchor.nextElementSibling;if(n&&n.classList.contains('ccca-csv'))return;
+  var add=function(){[].forEach.call(root.querySelectorAll('table'),function(t){if(!t.tHead||t.rows.length<3)return;var w=t.parentElement;var anchor=(w&&w.children.length===1&&w!==root)?w:t;var dt=t.closest('details');if(dt&&root.contains(dt))anchor=dt;var n=anchor.nextElementSibling;if(n&&n.classList.contains('ccca-csv'))return;
     var b=document.createElement('button');b.type='button';b.className='ccca-csv';b.textContent='Download this table (CSV)';anchor.insertAdjacentElement('afterend',b)})};
   root.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('.ccca-csv');if(!b)return;var p=b.previousElementSibling,t=p&&(p.tagName==='TABLE'?p:p.querySelector('table'));if(!t)return;
     var blob=new Blob(['\ufeff'+csv(t)],{type:'text/csv'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=csvName(t)+'.csv';document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},500)});
@@ -92,7 +92,7 @@
   var ft=0;window.addEventListener('resize',function(){clearTimeout(ft);ft=setTimeout(fitFigs,150)});
   var tk=0;if(window.MutationObserver)new MutationObserver(function(){clearTimeout(tk);tk=setTimeout(function(){add();addPic();fitFigs()},250)}).observe(root,{childList:true,subtree:true});
   if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fitFigs);
-  if(page!=='home'&&!root.querySelector('.ccca-about')){var ab=document.createElement('p');ab.className='ccca-about';ab.innerHTML='Compiled by the Colorado County Clerks Association from public records. The official results are kept by the Secretary of State and each county clerk. <a href="'+(host.dataset.home||(SITE+'/electiondatahub'))+'#about">About this data</a>';root.appendChild(ab)}
+  if(page!=='home'&&!root.querySelector('.ccca-about')){var ab=document.createElement('p');ab.className='ccca-about';ab.innerHTML='Compiled by the Colorado County Clerks Association from public records. The official results are kept by the Secretary of State and each county clerk. <a href="'+(host.dataset.home||(SITE+'/electiondatahub'))+'#about">About this data</a> \u00b7 <a href="'+(host.dataset.home||(SITE+'/electiondatahub'))+'#glossary">Glossary of terms</a>';root.appendChild(ab)}
   return function after(){add();addPic();fitFigs();var s=sel(),q=new URLSearchParams(location.search).get('county')||'';if(s&&q&&s.value!==q&&[].some.call(s.options,function(o){return (o.value||o.textContent)===q})){s.value=q;s.dispatchEvent(new Event('change',{bubbles:true}))}};
 }
 function cccaCountyParam(){try{var u=new URL(location.href),c=sessionStorage.getItem('ccca-county');if(c&&!u.searchParams.get('county')){u.searchParams.set('county',c);history.replaceState(history.state,'',u.toString())}}catch(e){}}
