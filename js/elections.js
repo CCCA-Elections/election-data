@@ -288,7 +288,7 @@ function drawWho(){
   // county table
   const C=Object.keys(W.pc).sort();
   $('wv-tbl').innerHTML=`<thead><tr><th>County</th>${WPK.map((k,p)=>`<th>${esc(L[p])}</th>`).join('')}${W.nc?'':'<th>Mail</th><th>In person</th>'}<th>Total</th></tr></thead><tbody>`+C.map(c=>{const r=W.pc[c],all=W.nc?r:WPK.map((_,p)=>r.some(m=>m[p]==null)?null:r.reduce((s,m)=>s+m[p],0));
-    const cell=v=>v==null?'under 10':fmt(v);const m=W.nc?null:r[0].reduce((s,v)=>s+(v||0),0),ip=W.nc?null:r[1].reduce((s,v)=>s+(v||0),0);
+    const cell=v=>`<td>${v==null?'under 10':fmt(v)}</td>`;const m=W.nc?null:r[0].reduce((s,v)=>s+(v||0),0),ip=W.nc?null:r[1].reduce((s,v)=>s+(v||0),0);
     return `<tr${c===cty?' class="sel"':''}><td>${esc(c)}</td>${all.map(cell).join('')}${W.nc?'':`<td>${fmt(m)}</td><td>${fmt(ip)}</td>`}<td>${fmt((W.nc?r:r.flat()).reduce((s,v)=>s+(v||0),0))}</td></tr>`}).join('')+'</tbody>';
 }
 function drawWhen(W,cty){
