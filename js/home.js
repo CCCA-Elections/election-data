@@ -31,7 +31,7 @@
    '.ccca-sub a:hover{background:#eef2f8}.ccca-sub a:focus-visible{outline:2px solid #c8402f;outline-offset:1px}'+
    '.ccca-sub a[aria-current=page]{background:#eef2f8;border-color:#1d2b4b}'+
    '.dark .ccca-sub .lb{color:#a4afc4}.dark .ccca-sub a{background:#16213a;border-color:#2a3854;color:#e8edf6!important}.dark .ccca-sub a[aria-current=page]{background:#22304d;border-color:#e8edf6}.dark .ccca-nav a[aria-current=true]{background:#c8402f;color:#fff!important}'+
-   '@media print{.ccca-nav,.ccca-sub,.ccca-csv,.ccca-pic{display:none}}';
+   '.ccca-tools{margin:8px 0 2px}.ccca-src{margin:0 0 4px!important;font:400 12px/1.45 Inter,system-ui,sans-serif!important;color:#5b6680!important}.dark .ccca-src{color:#a4afc4!important}'+'.ccca-share{display:inline-block;margin:6px 0 2px 8px;padding:4px 10px;border:1px solid #dfe5ef;border-radius:8px;background:none;color:#5b6680;font:500 13px/1.3 Inter,system-ui,sans-serif;cursor:pointer}.ccca-share:hover{background:#eef2f8;color:#1d2b4b}.dark .ccca-share{border-color:#2a3854;color:#a4afc4}'+'.ccca-shm{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 2px}.ccca-shm[hidden]{display:none}.ccca-shm a,.ccca-shm button{display:inline-block;padding:5px 11px;border:1px solid #dfe5ef;border-radius:999px;background:#fff;color:#1d2b4b!important;font:600 13px/1.3 Inter,system-ui,sans-serif!important;text-decoration:none!important;cursor:pointer}.ccca-shm a:hover,.ccca-shm button:hover{background:#eef2f8}.dark .ccca-shm a,.dark .ccca-shm button{background:#16213a;border-color:#2a3854;color:#e8edf6!important}'+'@media print{.ccca-nav,.ccca-sub,.ccca-csv,.ccca-pic,.ccca-share,.ccca-shm{display:none}}';
    document.head.appendChild(st)}
   var nav=document.createElement('nav');nav.className='ccca-nav';nav.setAttribute('aria-label','Colorado election data pages');
   var href=function(id){return host.dataset[id==='election-2026-general'?'election':id==='registration'?'reg':id==='elections'?'past':id]||(SITE+PG[id][1])};
@@ -64,8 +64,29 @@
 
   // "Save chart as picture" under each chart
   var isChart=function(v){if(v.closest('.hero')||v.getAttribute('aria-hidden')==='true'||v.closest('.ring,.donut'))return false;var r=v.getAttribute('role');if(r!=='img'&&r!=='group')return false;var c=v.closest('.card,.band,section');if(!c||c.hidden)return false;var w=v.getBoundingClientRect().width;return !w||w>200};
-  var addPic=function(){[].forEach.call(root.querySelectorAll('svg'),function(v){if(!isChart(v))return;var anchor=v,n=v.nextElementSibling;while(n&&(n.classList.contains('leg')||n.classList.contains('pmscale'))){anchor=n;n=n.nextElementSibling}
-    if(n&&n.classList.contains('ccca-pic'))return;var b=document.createElement('button');b.type='button';b.className='ccca-pic';b.textContent='Save chart as picture';b._svg=v;anchor.insertAdjacentElement('afterend',b)})};
+  var SRCDEF='Colorado Secretary of State',ORG='Compiled by the Colorado County Clerks Association';
+  var srcFor=function(v){var e=v.closest('[data-src]');return 'Source: '+(e&&root.contains(e)?e.getAttribute('data-src'):SRCDEF)};
+  var pageUrl=function(v){var c=v.closest('[id]'),u=location.origin+location.pathname+location.search;if(c&&root.contains(c)&&c!==root&&!/^ccca/.test(c.id)&&c.tagName.toLowerCase()!=='svg')u+='#'+c.id;return u};
+  var hostName=function(){return (location.hostname||'clerkandrecorder.org').replace(/^www\./,'')};
+  var addPic=function(){[].forEach.call(root.querySelectorAll('svg'),function(v){if(!isChart(v))return;var anchor=v,n=v.nextElementSibling,lg=null;while(n&&(n.classList.contains('leg')||n.classList.contains('pmscale'))){if(n.classList.contains('leg'))lg=n;anchor=n;n=n.nextElementSibling}
+    if(n&&n.classList.contains('ccca-tools'))return;var tl=document.createElement('div');tl.className='ccca-tools';
+    var sp=document.createElement('p');sp.className='ccca-src';sp.textContent=srcFor(v)+' \u00b7 '+ORG+' \u00b7 '+hostName();tl.appendChild(sp);
+    var b=document.createElement('button');b.type='button';b.className='ccca-pic';b.textContent='Save chart as picture';b._svg=v;b._leg=lg;tl.appendChild(b);
+    var sh=document.createElement('button');sh.type='button';sh.className='ccca-share';sh.textContent='Share chart';sh.setAttribute('aria-expanded','false');sh._svg=v;tl.appendChild(sh);
+    var m=document.createElement('div');m.className='ccca-shm';m.hidden=true;m.setAttribute('role','group');m.setAttribute('aria-label','Share this chart');tl.appendChild(m);
+    anchor.insertAdjacentElement('afterend',tl)})};
+  var chartTitle=function(v){var c=v.closest('.card,.band,section'),h=c&&c.querySelector('h4,h3,h2');return h?h.textContent.replace(/\s+/g,' ').trim():''};
+  var openShare=function(sh){var m=sh.parentNode.querySelector('.ccca-shm'),open=sh.getAttribute('aria-expanded')==='true';if(open){m.hidden=true;sh.setAttribute('aria-expanded','false');return}
+    var v=sh._svg,u=pageUrl(v),t=(chartTitle(v)||document.title)+(cur()?' \u00b7 '+cur():'')+' \u00b7 Colorado election data',eu=encodeURIComponent(u),et=encodeURIComponent(t);
+    var h='<a href="https://twitter.com/intent/tweet?url='+eu+'&text='+et+'" target="_blank" rel="noopener">Share on X</a>'+
+      '<a href="https://www.facebook.com/sharer/sharer.php?u='+eu+'" target="_blank" rel="noopener">Share on Facebook</a>'+
+      '<a href="https://www.linkedin.com/sharing/share-offsite/?url='+eu+'" target="_blank" rel="noopener">Share on LinkedIn</a>'+
+      '<button type="button" class="ccca-cp">Copy link</button>'+(navigator.share?'<button type="button" class="ccca-ns">More ways to share</button>':'');
+    m.innerHTML=h;m._u=u;m._t=t;m.hidden=false;sh.setAttribute('aria-expanded','true')};
+  root.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('.ccca-share,.ccca-cp,.ccca-ns');if(!t)return;if(t.classList.contains('ccca-share')){openShare(t);return}
+    var m=t.closest('.ccca-shm');if(!m)return;if(t.classList.contains('ccca-ns')){navigator.share({title:m._t,url:m._u}).catch(function(){});return}
+    var done=function(){t.textContent='Link copied';setTimeout(function(){t.textContent='Copy link'},2200)};
+    if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(m._u).then(done,function(){window.prompt('Copy this link',m._u)});else window.prompt('Copy this link',m._u)});
   var PROPS=['fill','fill-opacity','stroke','stroke-width','stroke-opacity','stroke-dasharray','stroke-dashoffset','stroke-linecap','stroke-linejoin','opacity','font-size','font-weight','font-family','text-anchor','dominant-baseline','visibility'];
   var inl=function(a,b){var cs=getComputedStyle(a);if(cs.display==='none'){b.setAttribute('display','none');return}var st='';PROPS.forEach(function(p){var v=cs.getPropertyValue(p);if(v)st+=p+':'+v+';'});b.setAttribute('style',st);b.removeAttribute('class');for(var i=0;i<a.children.length&&i<b.children.length;i++)inl(a.children[i],b.children[i])};
   var picName=function(v){var c=v.closest('.card,.band,section'),h=c&&c.querySelector('h4,h3,h2');return ((h?h.textContent:page)+(cur()?' '+cur():'')).trim().replace(/[^A-Za-z0-9]+/g,'-').replace(/^-|-$/g,'').toLowerCase()||'chart'};
@@ -74,15 +95,15 @@
     var rcs=getComputedStyle(root),bg=rcs.backgroundColor&&rcs.backgroundColor!=='rgba(0, 0, 0, 0)'?rcs.backgroundColor:'#ffffff',ink=rcs.color||'#16223a';
     var card=v.closest('.card,.band,section'),h=card&&card.querySelector('h4,h3,h2'),title=h?h.textContent.trim():'';
     var ctx=[];[].forEach.call(root.querySelectorAll('select'),function(s){if(s.closest('.ctrl,.pe-sel,.sh,.dsel,.ctl,label')&&s.selectedIndex>=0){var t=s.options[s.selectedIndex].textContent.trim();if(t&&ctx.indexOf(t)<0&&ctx.length<3)ctx.push(t)}});
-    var leg=[];var lg=b.previousElementSibling;if(lg&&lg.classList.contains('leg'))[].forEach.call(lg.children,function(it){var sw=it.querySelector('.sw,i,b'),col=sw?getComputedStyle(sw).backgroundColor:'',tx=it.textContent.replace(/\s+/g,' ').trim();if(tx)leg.push([col,tx])});
-    var S=2,P=24,TW=Math.max(W,640),th=title?34:0,ch=ctx.length?24:0,lh=leg.length?Math.ceil(leg.length/3)*24+8:0,fh=40,CW=TW+2*P,CH=P+th+ch+H+lh+fh+8;
+    var leg=[];var lg=b._leg;if(lg)[].forEach.call(lg.children,function(it){var sw=it.querySelector('.sw,i,b'),col=sw?getComputedStyle(sw).backgroundColor:'',tx=it.textContent.replace(/\s+/g,' ').trim();if(tx)leg.push([col,tx])});
+    var S=2,P=24,TW=Math.max(W,640),th=title?34:0,ch=ctx.length?24:0,lh=leg.length?Math.ceil(leg.length/3)*24+8:0,fh=56,CW=TW+2*P,CH=P+th+ch+H+lh+fh+8;
     var cv=document.createElement('canvas');cv.width=CW*S;cv.height=CH*S;var g=cv.getContext&&cv.getContext('2d');if(!g)throw new Error('no canvas');g.scale(S,S);g.fillStyle=bg;g.fillRect(0,0,CW,CH);
     var F='Inter,system-ui,-apple-system,"Segoe UI",sans-serif',y=P;g.textBaseline='top';
     if(title){g.fillStyle=ink;g.font='800 22px '+F;g.fillText(title,P,y,TW);y+=th}
     if(ctx.length){g.fillStyle=rcs.getPropertyValue('--mute')||'#56627a';g.font='500 15px '+F;g.fillText(ctx.join(' \u00b7 '),P,y,TW);y+=ch}
     var img=new Image();img.onload=function(){g.drawImage(img,P+(TW-W)/2,y,W,H);var yy=y+H+8;
       if(leg.length){g.font='500 14px '+F;var cw=TW/3;leg.forEach(function(l,i){var x=P+(i%3)*cw,ly=yy+Math.floor(i/3)*24;if(l[0]&&l[0]!=='rgba(0, 0, 0, 0)'){g.fillStyle=l[0];g.fillRect(x,ly+2,14,14)}g.fillStyle=ink;g.fillText(l[1],x+(l[0]?20:0),ly,cw-26)});yy+=lh}
-      g.fillStyle=rcs.getPropertyValue('--mute')||'#56627a';g.font='500 13px '+F;g.fillText('Colorado County Clerks Association \u00b7 clerkandrecorder.org/electiondatahub \u00b7 from public records',P,CH-fh+10,TW);
+      g.fillStyle=rcs.getPropertyValue('--mute')||'#56627a';g.font='500 13px '+F;g.fillText(srcFor(v),P,CH-fh+8,TW);g.fillText(ORG+' \u00b7 '+hostName()+location.pathname,P,CH-fh+28,TW);
       cv.toBlob(function(bl){if(!bl)return;var a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download=picName(v)+'.png';document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},500);b.textContent='Picture saved';setTimeout(function(){b.textContent='Save chart as picture'},2200)},'image/png')};
     img.onerror=function(){b.textContent='Could not save picture';setTimeout(function(){b.textContent='Save chart as picture'},2200)};
     img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(new XMLSerializer().serializeToString(cl))};
