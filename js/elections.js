@@ -135,7 +135,7 @@ const tabs=[...root.querySelectorAll('[role=tab]')];
 function setTab(id){tab=id;tabs.forEach(b=>{const on=b.id==='tb-'+id;b.setAttribute('aria-selected',on);b.tabIndex=on?0:-1;$(b.getAttribute('aria-controls')).hidden=!on});render();url()}
 tabs.forEach((b,i)=>{b.addEventListener('click',()=>setTab(b.id.slice(3)));b.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();const vis=tabs.filter(t=>!t.hidden);const j=vis.indexOf(b);const n=vis[(j+(e.key==='ArrowRight'?1:vis.length-1))%vis.length];n.focus();setTab(n.id.slice(3))}})});
 function url(){try{const p=new URLSearchParams(location.search);p.set('election',E.k);county?p.set('county',county):p.delete('county');p.set('tab',tab);const cv=tab==='dst'?DS:tab==='pmap'?PMX:CV[tab];cv&&cv.sel!=null?p.set('contest',cv.sel):p.delete('contest');if(tab==='dst'){p.set('dt',DS.type);DS.d?p.set('district',DS.d):p.delete('district')}else{p.delete('dt');p.delete('district')}history.replaceState(null,'',location.pathname+'?'+p.toString()+location.hash)}catch(e){}}
-function pick(c){county=c;$('pe-county').value=c;hero();render();url()}
+function pick(c){county=c;$('pe-county').value=c;if(c)Object.values(CV).forEach(v=>{const x=v.list.find(o=>o.id===v.sel);if(x&&!x.cc[c]){const f=v.list.find(o=>o.cc[c]);if(f)v.sel=f.id}});hero();render();url()}
 $('pe-county').addEventListener('change',e=>pick(e.target.value));
 $('pe-el').addEventListener('change',e=>load(e.target.value));
 function render(){tab==='turn'?drawTurn():tab==='dst'?DS.draw():tab==='pmap'?drawPM():tab==='who'?drawWho():CV[tab].draw()}
@@ -339,10 +339,14 @@ const CV={};
   v.reset=()=>{v.list=E.contests.filter(CATS[id]);
     const pref=v.list.filter(c=>!county||c.cc[county]);
     v.sel=(pref[0]||v.list[0]||{}).id??null;
-    const groups=[...new Set(v.list.map(c=>c.cat+(c.pp?' · '+c.pp+' primary':'')))];
-    $(id+'-sel').innerHTML=groups.map(g=>`<optgroup label="${esc(g)}">${v.list.filter(c=>c.cat+(c.pp?' · '+c.pp+' primary':'')===g).map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('')}</optgroup>`).join('')};
+    v.fill()};
+  // the picker lists only contests on the chosen county's ballot (plus the one shown, if a link picked another)
+  v.fill=()=>{const gk=c=>c.cat+(c.pp?' · '+c.pp+' primary':'');
+    const on=v.list.filter(c=>!county||c.cc[county]), off=county?v.list.filter(c=>c.id===v.sel&&!c.cc[county]):[];
+    const groups=[...new Set(on.map(gk))];
+    $(id+'-sel').innerHTML=groups.map(g=>`<optgroup label="${esc(g)}">${on.filter(c=>gk(c)===g).map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('')}</optgroup>`).join('')+(off.length?`<optgroup label="Not on the ${esc(county)} County ballot">${off.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('')}</optgroup>`:'')};
   v.draw=()=>{
-    const c=cur();if(!c)return;$(id+'-sel').value=c.id;
+    const c=cur();if(!c)return;v.fill();$(id+'-sel').value=c.id;
     const col=colors(c), cv=county&&c.cc[county], yn=isYN(c);
     const vals=cv?cv:c.cands.map(x=>x.v), tot=vals.reduce((s,a)=>s+a,0)||1;
     const ord=c.cands.map((x,i)=>i).sort((a,b)=>yn?a-b:vals[b]-vals[a]);
