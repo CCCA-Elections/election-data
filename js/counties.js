@@ -152,7 +152,7 @@ function reg(){const X=D.c[county].reg,S=D.regst,a=X.a||1,sa=S.a||1;
   $('cp-reg').innerHTML=h;grow($('cp-reg'))}
 function issues(){const X=D.c[county],b=X.bp,t=X.t[X.t.length-1],S=D.bpst,st=D.el[D.el.length-1].st;
   if(!b){$('cp-bp').innerHTML='<p class="sub">No 2026 ballot issue figures for this county.</p>';return}
-  const it=[['Undeliverable ballots','u',t[1],st[1],'of active voters'],['Ballots that needed a fix','n',t[0],st[0],'of ballots cast'],['Fixed in time','cu',b.n,S.n,'of ballots that needed a fix'],['Still not counted','rj',t[0],st[0],'of ballots cast']];
+  const it=[['Undeliverable ballots','u',t[1],st[1],'of active voters'],['Envelopes needing a cure','n',t[0],st[0],'signature or ID issue, of ballots cast'],['Cured in time','cu',b.n,S.n,'of envelopes needing a cure'],['Not cured, not counted','rj',t[0],st[0],'of ballots cast']];
   $('cp-bp').innerHTML=it.map(([l,k,den,sden,what])=>{const v=b[k],p=v==null||!den?null:100*v/den,sp=100*S[k]/sden,mx=Math.max(p||0,sp)*1.25||1;
     return `<div class="cp-row"><span>${l}</span><div class="tr"><i style="background:var(--navy)" data-w="${p==null?0:(100*p/mx).toFixed(1)}%"></i><b style="left:${(100*sp/mx).toFixed(1)}%"></b></div><span class="v">${v==null?'under 10':fmt(v)+' \u00b7 '+(p<1?p.toFixed(2):p.toFixed(1))+'%'}</span></div><p class="sub" style="margin:2px 0 0 0;font-size:12px">${what}; statewide ${sp<1?sp.toFixed(2):sp.toFixed(1)}%</p>`}).join('');grow($('cp-bp'))}
 function links(){const q='?county='+encodeURIComponent(county);
