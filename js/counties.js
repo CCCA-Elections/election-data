@@ -130,7 +130,7 @@ const tip=$('cp-tip'),showTip=(e,h)=>{tip.innerHTML=h;tip.style.opacity=1;tip.st
 const sup=v=>v!=null&&v>0&&v<10?null:v;
 const U={home:'/electiondatahub',el:'/coloradoelectiondata',past:'/coloradoelectionhistory',reg:'/coloradovoterregistrationdata',ms:'/coloradoballotmeasures',au:'/coloradoelectionaudit'};
 const SITE=/clerkandrecorder\.org$/.test(location.hostname)?'':'https://www.clerkandrecorder.org';
-const PK=['DEM','REP','UAF','OTH'],PL=['Democrats','Republicans','Unaffiliated','Other parties'],PC=['var(--dem)','var(--rep)','#8a6fd1','var(--oth)'];
+const PK=['DEM','REP','UAF','OTH'],PL=['Democratic','Republican','Unaffiliated','Other parties'],PC=['var(--dem)','var(--rep)','#8a6fd1','var(--oth)'];
 let county='', mode='gen', cmp=['',''];
 const CC=['var(--navy)','#1f8a8a','#c77d14'];
 const others=()=>cmp.filter(c=>c&&c!==county&&ALL.includes(c)).filter((c,i,a)=>a.indexOf(c)===i);

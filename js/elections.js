@@ -179,7 +179,7 @@ function hero(){
   }else{
     $('pe-head').innerHTML=hasR?`<em>${pct(st[0],st[1])}</em> of ${SH[E.basis]} cast a ballot`:`${E.bsrc==='votes'?'At least ':''}<em>${st[0]>=1e6?(st[0]/1e6).toFixed(2)+' million':fmt(st[0])}</em> ballots cast`;
     const nb=E.contests.filter(c=>c.cat==='Ballot measures'), np=nb.filter(c=>c.cands[0]&&/^yes/i.test(c.cands[0].n)&&c.cands[0].w).length;
-    figs([[st[0],fmt,E.bsrc==='votes'?'Most votes in one contest':'Ballots cast'],...(hasR?[[st[1],fmt,cap(BAS[E.basis])]]:[]),[E.contests.filter(c=>c.cat!=='Ballot measures'&&c.cat!=='Judges').length,fmt,'Races'],...(nb.length?[[`${np} of ${nb.length}`,0,'Ballot measures passed']]:[])]);
+    figs([[st[0],fmt,E.bsrc==='votes'?'Most votes in one contest':'Ballots cast'],...(hasR?[[st[1],fmt,cap(BAS[E.basis])]]:[]),...(E.contests.some(c=>c.cat!=='Ballot measures'&&c.cat!=='Judges')?[[E.contests.filter(c=>c.cat!=='Ballot measures'&&c.cat!=='Judges').length,fmt,'Races']]:[]),...(nb.length?[[`${np} of ${nb.length}`,0,'Ballot measures passed']]:[])]);
     $('pe-ring').hidden=!hasR;if(hasR){ring(st[0]/st[1]);$('pe-rl').textContent=`of ${BAS[E.basis]} cast a ballot`}
   }
   if(county){$('pe-scope').innerHTML=`<span><i class="dot"></i>Showing ${esc(county)} County</span><button type="button" id="pe-all">Show all of Colorado</button>`;$('pe-scope').hidden=false;$('pe-all').onclick=()=>pick('')}
