@@ -74,7 +74,36 @@
     var b=document.createElement('button');b.type='button';b.className='ccca-pic';b.textContent='Save chart as picture';b._svg=v;b._leg=lg;tl.appendChild(b);
     var sh=document.createElement('button');sh.type='button';sh.className='ccca-share';sh.textContent='Share chart';sh.setAttribute('aria-expanded','false');sh._svg=v;tl.appendChild(sh);
     var m=document.createElement('div');m.className='ccca-shm';m.hidden=true;m.setAttribute('role','group');m.setAttribute('aria-label','Share this chart');tl.appendChild(m);
+    anchor.insertAdjacentElement('afterend',tl)});
+    [].forEach.call(root.querySelectorAll('table[data-pic]'),function(t){var c=t.closest('.card,.band,section');if(!c||c.hidden||!t.rows.length)return;var w=t.parentElement,anchor=(w&&w.children.length===1&&w!==root)?w:t,n=anchor.nextElementSibling;if(n&&n.classList.contains('ccca-csv')){anchor=n;n=n.nextElementSibling}
+    if(n&&n.classList.contains('ccca-tools'))return;var tl=document.createElement('div');tl.className='ccca-tools';
+    var sp=document.createElement('p');sp.className='ccca-src';sp.textContent=srcFor(t)+' \u00b7 '+ORG+' \u00b7 '+hostName();tl.appendChild(sp);
+    var b=document.createElement('button');b.type='button';b.className='ccca-pic';b.textContent='Save table as picture';b._svg=t;b._tbl=t;tl.appendChild(b);
+    var sh=document.createElement('button');sh.type='button';sh.className='ccca-share';sh.textContent='Share table';sh.setAttribute('aria-expanded','false');sh._svg=t;tl.appendChild(sh);
+    var m=document.createElement('div');m.className='ccca-shm';m.hidden=true;m.setAttribute('role','group');m.setAttribute('aria-label','Share this table');tl.appendChild(m);
     anchor.insertAdjacentElement('afterend',tl)})};
+  // draw a data table onto a picture, row by row, with the source footer
+  var saveTbl=function(b){var t=b._tbl;if(!t||!t.isConnected)return;var lbl=b.textContent;
+    var rcs=getComputedStyle(root),bg=rcs.backgroundColor&&rcs.backgroundColor!=='rgba(0, 0, 0, 0)'?rcs.backgroundColor:'#ffffff',ink=rcs.color||'#16223a',mute=(rcs.getPropertyValue('--mute')||'#56627a').trim(),line=(rcs.getPropertyValue('--line')||'#d6deea').trim();
+    var F='Inter,system-ui,-apple-system,"Segoe UI",sans-serif',card=t.closest('.card,.band,section'),h=card&&card.querySelector('h4,h3,h2'),title=h?h.textContent.replace(/\s+/g,' ').trim():'',sb=card&&card.querySelector('p.sub'),sub=sb?sb.textContent.replace(/\s+/g,' ').trim():'';
+    var rows=[].map.call(t.rows,function(r){var cells=[].map.call(r.cells,function(c){var sw=c.querySelector('.sw');return {t:(c.textContent||'').replace(/\s+/g,' ').trim(),sw:sw?getComputedStyle(sw).backgroundColor:'',span:c.colSpan||1}});return {cells:cells,head:r.parentNode.tagName==='THEAD',grp:r.classList.contains('grp')||(cells.length===1&&cells[0].span>1)}});
+    var mc=document.createElement('canvas').getContext('2d'),nc=0;rows.forEach(function(r){if(!r.grp)nc=Math.max(nc,r.cells.length)});var cw=[];for(var i=0;i<nc;i++)cw[i]=0;
+    rows.forEach(function(r){if(r.grp)return;r.cells.forEach(function(c,i){mc.font=(r.head?'700 ':(i===0?'500 ':'400 '))+'15px '+F;cw[i]=Math.max(cw[i],mc.measureText(c.t).width+(c.sw?18:0))})});
+    var S=2,P=28,G=30,TW=cw.reduce(function(a,b){return a+b},0)+G*(nc-1);TW=Math.max(TW,640);var extra=TW-(cw.reduce(function(a,b){return a+b},0)+G*(nc-1));cw[0]+=extra;
+    var RH=30,GH=34,th=title?34:0;mc.font='400 14px '+F;var sl=[];if(sub){var wd=sub.split(' '),ln='';wd.forEach(function(x){var tt=ln?ln+' '+x:x;if(mc.measureText(tt).width>TW&&ln){sl.push(ln);ln=x}else ln=tt});if(ln)sl.push(ln)}
+    var sh=sl.length?sl.length*20+8:0,bh=rows.reduce(function(a,r){return a+(r.grp?GH:RH)},0),fh=56,CW=TW+2*P,CH=P+th+sh+bh+fh+12;
+    var cv=document.createElement('canvas');cv.width=CW*S;cv.height=CH*S;var g=cv.getContext&&cv.getContext('2d');if(!g)throw new Error('no canvas');g.scale(S,S);g.fillStyle=bg;g.fillRect(0,0,CW,CH);g.textBaseline='middle';var y=P;
+    if(title){g.fillStyle=ink;g.font='800 22px '+F;g.textBaseline='top';g.fillText(title,P,y,TW);y+=th}
+    if(sl.length){g.fillStyle=mute;g.font='400 14px '+F;g.textBaseline='top';sl.forEach(function(l,i){g.fillText(l,P,y+i*20)});y+=sh}
+    g.textBaseline='middle';rows.forEach(function(r){var hh=r.grp?GH:RH,my=y+(r.grp?hh-11:hh/2);
+      if(r.grp){g.fillStyle=mute;g.font='700 12px '+F;g.fillText((r.cells[0]?r.cells[0].t:'').toUpperCase(),P,my)}
+      else{var x=P;r.cells.forEach(function(c,i){var right=i>0;g.font=(r.head?'700 ':(i===0?'500 ':'400 '))+'15px '+F;g.fillStyle=ink;var tw=g.measureText(c.t).width,tx=right?x+cw[i]-tw:x;
+        if(c.sw){var sx=tx-(right?18:0);g.fillStyle=c.sw;g.fillRect(sx,my-5,10,10);g.fillStyle=ink;if(!right)tx+=18}
+        g.fillText(c.t,tx,my);x+=cw[i]+G});
+        g.strokeStyle=line;g.lineWidth=1;g.beginPath();g.moveTo(P,y+hh-.5);g.lineTo(P+TW,y+hh-.5);g.stroke()}
+      y+=hh});
+    g.textBaseline='top';g.fillStyle=mute;g.font='500 13px '+F;g.fillText(srcFor(t),P,CH-fh+8,TW);g.fillText(ORG+' \u00b7 '+hostName()+location.pathname,P,CH-fh+28,TW);
+    cv.toBlob(function(bl){if(!bl)return;var a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download=picName(t)+'.png';document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},500);b.textContent='Picture saved';setTimeout(function(){b.textContent=lbl},2200)},'image/png')};
   var chartTitle=function(v){var c=v.closest('.card,.band,section'),h=c&&c.querySelector('h4,h3,h2');return h?h.textContent.replace(/\s+/g,' ').trim():''};
   var openShare=function(sh){var m=sh.parentNode.querySelector('.ccca-shm'),open=sh.getAttribute('aria-expanded')==='true';if(open){m.hidden=true;sh.setAttribute('aria-expanded','false');return}
     var v=sh._svg,u=pageUrl(v),t=(chartTitle(v)||document.title)+(cur()?' \u00b7 '+cur():'')+' \u00b7 Colorado election data',eu=encodeURIComponent(u),et=encodeURIComponent(t);
@@ -107,7 +136,7 @@
       cv.toBlob(function(bl){if(!bl)return;var a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download=picName(v)+'.png';document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},500);b.textContent='Picture saved';setTimeout(function(){b.textContent='Save chart as picture'},2200)},'image/png')};
     img.onerror=function(){b.textContent='Could not save picture';setTimeout(function(){b.textContent='Save chart as picture'},2200)};
     img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(new XMLSerializer().serializeToString(cl))};
-  root.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('.ccca-pic');if(!b)return;try{savePic(b)}catch(er){b.textContent='Could not save picture';setTimeout(function(){b.textContent='Save chart as picture'},2200)}});
+  root.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('.ccca-pic');if(!b)return;try{if(b._tbl)saveTbl(b);else savePic(b)}catch(er){b.textContent='Could not save picture';setTimeout(function(){b.textContent='Save chart as picture'},2200)}});
   // keep each number box's label on one line, shrinking the text a little when it's long
   var fitFigs=function(){[].forEach.call(root.querySelectorAll('.fig>span'),function(sp){sp.style.fontSize='';sp.style.whiteSpace='nowrap';sp.style.display='block';var w=sp.clientWidth;if(!w)return;var f=14;while(sp.scrollWidth>w+1&&f>11.5){f-=.5;sp.style.fontSize=f+'px'}if(sp.scrollWidth>w+1){sp.style.fontSize='';sp.style.whiteSpace='normal'}})};
   var ft=0;window.addEventListener('resize',function(){clearTimeout(ft);ft=setTimeout(fitFigs,150)});
