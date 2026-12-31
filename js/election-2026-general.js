@@ -33,18 +33,40 @@
    '.dark .ccca-sub .lb{color:#a4afc4}.dark .ccca-sub a{background:#16213a;border-color:#2a3854;color:#e8edf6!important}.dark .ccca-sub a[aria-current=page]{background:#22304d;border-color:#e8edf6}.dark .ccca-nav a[aria-current=true]{background:#c8402f;color:#fff!important}'+
    '.ccca-tools{margin:8px 0 2px}.ccca-src{margin:0 0 4px!important;font:400 12px/1.45 Inter,system-ui,sans-serif!important;color:#5b6680!important}.dark .ccca-src{color:#a4afc4!important}'+'.ccca-share{display:inline-block;margin:6px 0 2px 8px;padding:4px 10px;border:1px solid #dfe5ef;border-radius:8px;background:none;color:#5b6680;font:500 13px/1.3 Inter,system-ui,sans-serif;cursor:pointer}.ccca-share:hover{background:#eef2f8;color:#1d2b4b}.dark .ccca-share{border-color:#2a3854;color:#a4afc4}'+'.ccca-shm{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 2px}.ccca-shm[hidden]{display:none}.ccca-shm a,.ccca-shm button{display:inline-block;padding:5px 11px;border:1px solid #dfe5ef;border-radius:999px;background:#fff;color:#1d2b4b!important;font:600 13px/1.3 Inter,system-ui,sans-serif!important;text-decoration:none!important;cursor:pointer}.ccca-shm a:hover,.ccca-shm button:hover{background:#eef2f8}.dark .ccca-shm a,.dark .ccca-shm button{background:#16213a;border-color:#2a3854;color:#e8edf6!important}'+'.ccca-csv,.ccca-pic,.ccca-share{padding:5px 11px!important;min-height:0!important;font:500 13px/1.3 Inter,system-ui,sans-serif!important;letter-spacing:0!important;text-transform:none!important;border-radius:8px!important}'+'.ccca-shm a,.ccca-shm button{display:inline-flex!important;align-items:center;box-sizing:border-box;height:32px;min-height:0!important;padding:0 12px!important;margin:0!important;border-radius:999px!important;line-height:1!important;letter-spacing:0!important;text-transform:none!important}'+'@media print{.ccca-nav,.ccca-sub,.ccca-csv,.ccca-pic,.ccca-share,.ccca-shm{display:none}}';
    document.head.appendChild(st)}
+  var ESP=['home','counties'];  // pages with a Spanish version
   var nav=document.createElement('nav');nav.className='ccca-nav';nav.setAttribute('aria-label','Colorado election data pages');
   var href=function(id){return host.dataset[id==='election-2026-general'?'election':id==='registration'?'reg':id==='elections'?'past':id]||(SITE+PG[id][1])};
   var lnk=function(id,label,cur,title){return '<a href="'+href(id)+'" data-p="'+id+'"'+(title?' title="'+title+'"':'')+(cur?' aria-current="'+cur+'"':'')+'>'+label+'</a>'};
   var grp=null;
   nav.innerHTML=G.map(function(g){if(!g[1]){var p=PG[g[0]];return lnk(p[0],p[2],p[0]===page?'page':'',p[3])}
     var on=g[1].indexOf(page)>=0;if(on)grp=g;return lnk(g[1][0],g[0],on?'true':'',on?'':g[0]+': '+g[1].map(function(i){return PG[i][2]}).join(' and '))}).join('')+
-'<span class="sp"></span><button type="button" class="ccca-copy">Copy link to this view</button>';
+'<span class="sp"></span>'+(ESP.indexOf(page)>=0?'<button type="button" class="ccca-lang" lang="es" data-noi18n>Español</button>':'')+'<button type="button" class="ccca-copy">Copy link to this view</button>';
   var hero=root.querySelector('.hero');(hero?hero:root.firstElementChild).insertAdjacentElement(hero?'afterend':'beforebegin',nav);
   var sub=null;if(grp){sub=document.createElement('nav');sub.className='ccca-sub';sub.setAttribute('aria-label',grp[0]+' pages');
     sub.innerHTML='<span class="lb">'+grp[0]+'</span>'+grp[1].map(function(i){var p=PG[i];return lnk(i,p[2],i===page?'page':'',p[3])}).join('');
     nav.insertAdjacentElement('afterend',sub);nav.classList.add('has-sub');
     sub.addEventListener('click',function(e){var a=e.target.closest('a');if(a){var c=cur();put(c);a.setAttribute('href',withC(a.getAttribute('href').split('?')[0],c))}})}
+
+  // Spanish: swap each piece of text for its translation in data/es.json, and back again
+  if(ESP.indexOf(page)>=0){(function(){
+    var LK='ccca-lang',ES=null,on=false,busy=false,mo=null,tm=0,btn=nav.querySelector('.ccca-lang'),RX=null,ATTR=['placeholder','aria-label','title'];
+    var esc=function(x){return x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')};
+    var tr=function(t){if(!t)return null;var m=t.match(/^(\s*)([\s\S]*?)(\s*)$/),s=m[2];if(!s||!/[A-Za-z]/.test(s))return null;
+      var C=[],N=[],M=[],k=s.replace(RX,function(w,c,mo,n){if(c){C.push(c);return '{C}'}if(mo){M.push(mo);return '{m}'}N.push(n);return '{n}'});
+      var o=ES.t[k];if(o==null)return null;var ic=0,inn=0,im=0;
+      o=o.replace(/\{C\}|\{n\}|\{m\}/g,function(p){return p==='{C}'?(C[ic++]||''):p==='{n}'?(N[inn++]||''):(ES.m[M[im++]]||M[im-1]||'')});return m[1]+o+m[3]};
+    var run=function(){if(busy||!ES)return;busy=true;try{
+      var w=document.createTreeWalker(root,4,null),n;while(n=w.nextNode()){var p=n.parentElement;if(!p||(p.closest&&p.closest('script,style,[data-noi18n]')))continue;var v=n.nodeValue;
+        if(on){if(n._es!==v){n._en=v;var x=tr(v);n._es=x==null?v:x;if(x!=null&&x!==v)n.nodeValue=x}}else if(n._en!=null){if(n._es===v)n.nodeValue=n._en;n._en=n._es=null}}
+      [].forEach.call(root.querySelectorAll('[placeholder],[aria-label],[title]'),function(e){if(e.closest('[data-noi18n]'))return;var st=e._i18n||(e._i18n={});ATTR.forEach(function(a){var v=e.getAttribute(a);if(v==null)return;var r=st[a];
+        if(on){if(!r||r.es!==v){var x=tr(v);st[a]={en:v,es:x==null?v:x};if(x!=null&&x!==v)e.setAttribute(a,x)}}else if(r){if(r.es===v)e.setAttribute(a,r.en);delete st[a]}})})
+    }finally{busy=false}};
+    var set=function(v){on=v;try{localStorage.setItem(LK,v?'es':'en')}catch(e){}root.lang=v?'es':'en';btn.textContent=v?'English':'Español';btn.setAttribute('lang',v?'en':'es');btn.setAttribute('aria-pressed',v?'true':'false');
+      if(v&&!mo&&window.MutationObserver){mo=new MutationObserver(function(){clearTimeout(tm);tm=setTimeout(run,30)});mo.observe(root,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:ATTR})}run()};
+    var load=function(cb){if(ES)return cb();var b=(typeof base!=='undefined'?base:'');fetch(b+'data/es.json?v='+Math.floor(Date.now()/60000)).then(function(r){return r.json()}).then(function(j){ES=j;RX=new RegExp('('+j.c.map(esc).join('|')+')|\\b('+Object.keys(j.m).join('|')+')\\b|(-?(?:\\d{1,3}(?:,\\d{3})+|\\d+)(?:\\.\\d+)?)','g');cb()}).catch(function(){btn.textContent='Español (not available)'})};
+    btn.addEventListener('click',function(){var v=!on;load(function(){set(v)})});
+    var pref='';try{pref=localStorage.getItem(LK)||''}catch(e){}if(pref==='es')load(function(){setTimeout(function(){set(true)},50)});
+  })()}
   var edge=function(){var m=nav.scrollWidth-nav.clientWidth;nav.classList.toggle('more-r',m>4&&nav.scrollLeft<m-4);nav.classList.toggle('more-l',m>4&&nav.scrollLeft>4)};
   nav.addEventListener('scroll',edge,{passive:true});window.addEventListener('resize',edge);
   setTimeout(function(){var a=nav.querySelector('[aria-current]');if(a&&nav.scrollWidth>nav.clientWidth){var x=a.offsetLeft-nav.clientWidth/2+a.offsetWidth/2;nav.scrollLeft=Math.max(0,x)}edge()},0);
@@ -143,6 +165,7 @@
   var tk=0;if(window.MutationObserver)new MutationObserver(function(){clearTimeout(tk);tk=setTimeout(function(){add();addPic();fitFigs()},250)}).observe(root,{childList:true,subtree:true});
   if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fitFigs);
   if(page!=='home'&&!root.querySelector('.ccca-about')){var ab=document.createElement('p');ab.className='ccca-about';ab.innerHTML='Compiled by the Colorado County Clerks Association from public records. The official results are kept by the Secretary of State and each county clerk. <a href="'+(host.dataset.home||(SITE+'/electiondatahub'))+'#about">About this data</a> \u00b7 <a href="'+(host.dataset.home||(SITE+'/electiondatahub'))+'#glossary">Glossary of terms</a>';root.appendChild(ab)}
+  if(!root.querySelector('.ccca-upd')){var up=document.createElement('p');up.className='ccca-upd';up.textContent='Last updated December 31, 2026';up.style.cssText='margin:6px 0 0;font:400 13px/1.4 Inter,system-ui,sans-serif;color:#5b6680';root.appendChild(up)}
   var hashDone=false;return function after(){add();addPic();fitFigs();if(!hashDone&&location.hash.length>1){hashDone=true;var tg=document.getElementById(decodeURIComponent(location.hash.slice(1)));if(tg&&root.contains(tg))setTimeout(function(){tg.scrollIntoView()},60)}var s=sel(),q=new URLSearchParams(location.search).get('county')||'';if(s&&q&&s.value!==q&&[].some.call(s.options,function(o){return (o.value||o.textContent)===q})){s.value=q;s.dispatchEvent(new Event('change',{bubbles:true}))}};
 }
 function cccaCountyParam(){try{var u=new URL(location.href),c=sessionStorage.getItem('ccca-county');if(c&&!u.searchParams.get('county')){u.searchParams.set('county',c);history.replaceState(history.state,'',u.toString())}}catch(e){}}
@@ -374,6 +397,7 @@ const win=c=>[...c.cands].sort((a,b)=>b.v-a.v);
 $('er-race').innerHTML=[...new Set(OFF.map(c=>c.cat))].map(cat=>`<optgroup label="${esc(cat)}">${OFF.filter(c=>c.cat===cat).map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('')}</optgroup>`).join('');
 $('er-race').addEventListener('change',e=>{race=+e.target.value;drawRace()});
 $('er-tiles').addEventListener('click',e=>{const b=e.target.closest('.tile');if(b){race=+b.dataset.id;drawRace();$('er-rh').scrollIntoView?.({block:'nearest',behavior:RM?'auto':'smooth'})}});
+{const q=new URLSearchParams(location.search),t=q.get('tab'),r=+q.get('race');if(r&&OFF.some(c=>c.id===r)){race=r;$('er-race').value=r}if(t&&$('tb-'+t))setTimeout(()=>setTab(t),0)}
 function drawRace(){
   $('er-race').value=race;
   const c=D.contests[race], cv=county&&c.byCounty?.[county];
@@ -684,5 +708,6 @@ $('bp-hchips').addEventListener('click',e=>{const b=e.target.closest('button[dat
 
 window.CCCA=window.CCCA||{};window.CCCA.election={pick:c=>pick(byC[c]?c:'')};
 }
+
 
 ;try{after()}catch(e){}}).catch(function(e){host.insertAdjacentHTML('beforeend','<p style="color:#a83a2c">This data could not load. Please refresh the page.</p>');console.error('CCCA data',e)});})();
