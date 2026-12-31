@@ -195,7 +195,7 @@ const bars=(el,obj,lab,col,base)=>{const known=base||Object.values(obj).reduce((
   el.innerHTML=Object.entries(obj).map(([k,v])=>`<div class="hb"><span>${esc(lab(k))}</span><div class="tr"><div class="f" style="width:0;background:${col(k)}" data-w="${v?(100*v/mx).toFixed(1):0}%"></div></div><span class="v">${v==null?'under 10':pct(v,known)}</span></div>`).join('');grow(el)};
 function who(){
   const x=C[county]||ST;$('rg-wh').textContent=county?`Who's registered in ${county} County`:"Who's registered";
-  bars($('rg-pty'),x.pty,k=>PN[k],k=>PC[k],x.a);bars($('rg-age'),x.age,k=>k==='75+'?'75 and over':k,()=>'var(--navy)',x.a);bars($('rg-g'),x.g,k=>GN[k],()=>'var(--pres)',x.a);
+  bars($('rg-pty'),x.pty,k=>PN[k],k=>PC[k],x.a);bars($('rg-age'),x.age,k=>k==='75+'?'75 and over':k.replace('-',' to '),()=>'var(--navy)',x.a);bars($('rg-g'),x.g,k=>GN[k],()=>'var(--pres)',x.a);
 }
 // map
 const svg=$('rg-map'),G=D.geo;svg.setAttribute('viewBox',`0 0 ${G.w} ${G.h}`);
@@ -269,7 +269,7 @@ const PNAME=Object.fromEntries(X.p.map((p,i)=>[p,X.pn[i]]));
 const AG=['18-24','25-34','35-44','45-54','55-64','65-74','75+'];
 const GB={p:new Set(),g:new Set(),a:new Set(),s:new Set(),v:new Set()};
 const GBROWS=[['p','Party',PORD.map(p=>[p,PNAME[p]])],['g','Gender',[['0','Female'],['1','Male'],['2','Not disclosed'],['3','X']]],
- ['a','Age',AG.map((a,i)=>[String(i),a==='75+'?'75 and over':a])],['s','Status',[['A','Active'],['I','Inactive'],['P','Preregistered, 15 to 17']]],
+ ['a','Age',AG.map((a,i)=>[String(i),a==='75+'?'75 and over':a.replace('-',' to ')])],['s','Status',[['A','Active'],['I','Inactive'],['P','Preregistered, 15 to 17']]],
  ['v','Voted in, through the 2026 Primary',[['0','Last 4 elections'],['1','Last 3'],['2','Last 2'],['3','Last 1'],['4','Last 4 generals'],['5','Last 4 primaries'],['6','Last 4 coordinated']]]];
 const VL=['the last 4 elections','the last 3 elections','the last 2 elections','the most recent election','all of the last 4 general elections','all of the last 4 primaries','all of the last 4 coordinated elections'];
 let VX=null;fetch((typeof base==='string'?base:'')+'data/vh.json?v='+Math.floor(Date.now()/60000)).then(r=>r.json()).then(j=>{VX=j;const L=e=>e[0].slice(0,4)+' '+e[1],S=VX.sets;$('gb-vn').textContent=`Last 4 elections means the ${S.a.map(L).join(', ')}, newest first. Generals are ${S.g.map(e=>e[0].slice(0,4)).reverse().join(', ')}; primaries are the June primaries of ${S.p.map(e=>e[0].slice(0,4)).reverse().join(', ')}; coordinated elections are ${S.c.map(e=>e[0].slice(0,4)).reverse().join(', ')}. Voting history comes from the state's voter file after the 2026 Primary, so it doesn't include the 2026 General yet, and counts with this row picked can differ from the December 1 totals.`;grp()}).catch(e=>console.error('CCCA voting history',e));
