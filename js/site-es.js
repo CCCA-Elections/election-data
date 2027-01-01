@@ -14,7 +14,7 @@
   var D=null,on=false,mo=null,tm=0,busy=false,saved=new Map(),savedAttr=[],savedTitle=null,btn=null;
   var SKIPA='script,style,noscript,textarea,code,pre,[data-ccca-page],[data-noi18n],#ccca-es-debug,.ccca-es-btn',SKIP=SKIPA+',svg',rev=new Map();
   var ATTR=['aria-label','title','placeholder','alt'];
-  function norm(s){return String(s).replace(/\u27e8\/?\d+\u27e9/g,'').replace(/[\s\u00a0\u200b]+/g,'').toLowerCase()}
+  function norm(s){return String(s).replace(/\u27e8\/?\d+\u27e9/g,'').replace(/[\s\u00a0\u200b-\u200d\u2060\ufeff\u00ad]+/g,'').replace(/[\u2010-\u2015\u2212]/g,'-').replace(/[\u2018\u2019]/g,"'").replace(/[\u201c\u201d]/g,'"').toLowerCase()}
   function isInline(el){var d='';try{d=getComputedStyle(el).display}catch(e){}return d===''||d==='inline'||d==='contents'}
   function skipped(el){return !el||!el.closest||!!el.closest(SKIP)}
   function skippedA(el){return !el||!el.closest||!!el.closest(SKIPA)}
