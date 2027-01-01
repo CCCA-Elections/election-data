@@ -44,7 +44,9 @@
     if(i<val.length)frag.appendChild(document.createTextNode(val.slice(i)));
     saved.set(b,Array.prototype.slice.call(b.childNodes));
     while(b.firstChild)b.removeChild(b.firstChild);b.appendChild(frag);b.setAttribute('data-ccca-es','1');b.__cccaOut=b.textContent;if(!tp.kids.length&&!tp.brs.length)rev.set(b.textContent.trim(),tp.s.trim());return true}
-  function look(s){if(!D)return null;var k=norm(s);if(!k)return null;if(D.t.hasOwnProperty(k))return D.t[k];
+  function caps(s,v){var l=String(s).replace(/\u27e8\/?\d+\u27e9/g,'').replace(/[^A-Za-z]/g,'');return l.length>3&&l===l.toUpperCase()?v.toUpperCase():v}
+  function plain(v){return v.replace(/\u27e8\/?\d+\u27e9/g,'')}
+  function look(s){if(!D)return null;var k=norm(s);if(!k)return null;if(D.t.hasOwnProperty(k))return caps(s,D.t[k]);
     if(D.p.length&&String(s).indexOf('\u27e8')<0){var x=String(s).replace(/[\s\u00a0]+/g,' ').trim();for(var i=0;i<D.p.length;i++)if(D.p[i][0].test(x))return x.replace(D.p[i][0],D.p[i][1])}
     return null}
   function blocks(){var set=new Set(),loose=[],w=document.createTreeWalker(document.body,4,null),t;
@@ -54,14 +56,14 @@
   /* Translate a block whole; failing that, its inline children one by one, then its loose text pieces. */
   function tryBlock(b){if(b.getAttribute('data-ccca-es'))return;if(b.tagName==='OPTION'&&!b.hasAttribute('value'))return;var tp=tmpl(b);
     if(tp&&tp.kids.length===1&&norm(tp.kids[0].textContent)===norm(tp.s))return tryBlock(tp.kids[0]); /* one inline wrapper around everything */
-    if(tp){var v=look(tp.s);if(v!=null&&build(b,tp,v))return}
+    if(tp){var v=look(tp.s);if(v!=null&&!tp.kids.length)v=plain(v);if(v!=null&&build(b,tp,v))return}
     for(var n=b.firstChild;n;n=n.nextSibling){
-      if(n.nodeType===3){if(/[A-Za-z]/.test(n.nodeValue)&&!(n.__ccca&&n.nodeValue===n.__cccaOut)){var v2=look(n.nodeValue);if(v2!=null&&v2.indexOf('\u27e8')<0){savedAttr.push([n,null,n.nodeValue]);var lead=n.nodeValue.match(/^\s*/)[0],tail=n.nodeValue.match(/\s*$/)[0];n.nodeValue=lead+v2.replace(/\n/g,' ')+tail;n.__ccca=1;n.__cccaOut=n.nodeValue}}}
+      if(n.nodeType===3){if(/[A-Za-z]/.test(n.nodeValue)&&!(n.__ccca&&n.nodeValue===n.__cccaOut)){var v2=look(n.nodeValue);if(v2!=null)v2=plain(v2);if(v2!=null){savedAttr.push([n,null,n.nodeValue]);var lead=n.nodeValue.match(/^\s*/)[0],tail=n.nodeValue.match(/\s*$/)[0];n.nodeValue=lead+v2.replace(/\n/g,' ')+tail;n.__ccca=1;n.__cccaOut=n.nodeValue}}}
       else if(n.nodeType===1&&isInline(n)&&!skipped(n)&&n.tagName!=='BR')tryBlock(n)}}
   function run(){if(!on||!D||busy)return;busy=true;if(mo)mo.disconnect();
     try{blocks().forEach(tryBlock);
-      document.querySelectorAll('['+ATTR.join('],[')+']').forEach(function(el){if(skippedA(el))return;ATTR.forEach(function(a){var v=el.getAttribute(a);if(!v||(el['__ccca_'+a]&&v===el['__cccaOut_'+a]))return;var tr=look(v);if(tr!=null&&tr.indexOf('\u27e8')<0){savedAttr.push([el,a,v]);el.setAttribute(a,tr);el['__ccca_'+a]=1;el['__cccaOut_'+a]=tr}})});
-      if(savedTitle==null){var tt=look(document.title);if(tt!=null){savedTitle=document.title;document.title=tt}}
+      document.querySelectorAll('['+ATTR.join('],[')+']').forEach(function(el){if(skippedA(el))return;ATTR.forEach(function(a){var v=el.getAttribute(a);if(!v||(el['__ccca_'+a]&&v===el['__cccaOut_'+a]))return;var tr=look(v);if(tr!=null)tr=plain(tr).replace(/\n/g,' ');if(tr!=null){savedAttr.push([el,a,v]);el.setAttribute(a,tr);el['__ccca_'+a]=1;el['__cccaOut_'+a]=tr}})});
+      if(savedTitle==null){var tt=look(document.title);if(tt!=null){tt=plain(tt).replace(/\n/g,' ');savedTitle=document.title;document.title=tt}}
     }catch(e){if(window.console)console.warn('CCCA Spanish:',e)}
     busy=false;if(mo)mo.observe(document.body,{childList:true,subtree:true,characterData:true})}
   function restore(){if(mo)mo.disconnect();
